@@ -1,4 +1,4 @@
-package com.example.finup.ui.theme
+package com.example.finup.presentation.theme
 
 import androidx.compose.ui.graphics.Color
 
