@@ -35,6 +35,7 @@ object BankCatalog {
         entry("Itaú", "com.itau", "itau"),
         entry("Itaú Empresas", "com.itau.empresas", "itau empresas"),
         entry("Iti", "com.itau.iti", "iti"),
+        entry("iti Itaú", "com.itau.itaucard", "itaucard"),
         entry("Bradesco", "com.bradesco", "bradesco"),
         entry("Next", "com.bradesco.next", "next"),
         entry("Santander", "com.santander.app", "santander"),
@@ -51,6 +52,7 @@ object BankCatalog {
         entry("BTG Pactual", "com.btg.pactual", "btg pactual", "btg"),
         entry("XP Investimentos", "com.xpinvest.xp", "xp investimentos", "xpinvest", "xp"),
         entry("Neon", "br.com.neon", "neon"),
+        entry("Cora", "br.com.cora", "cora"),
         entry("Banco Original", "br.com.original.bank", "banco original"),
         entry("Safra", "com.safra", "safra"),
         entry("Banrisul", "br.com.banrisul", "banrisul"),
@@ -76,7 +78,20 @@ object BankCatalog {
         entry("Modal", "br.com.modal", "modal bank", "banco modal"),
         entry("Rico", "br.com.rico", "rico investimentos"),
         entry("Genial", "br.com.genial", "genial investimentos"),
-        entry("Banco do Nordeste", "br.com.bnb", "banco do nordeste")
+        entry("Banco do Nordeste", "br.com.bnb", "banco do nordeste"),
+        entry("Stone", "co.stone.banking", "stone"),
+        entry("Ton", "br.com.stone.ton", "ton"),
+        entry("Mercantil", "br.com.mercantil", "mercantil"),
+        entry("Banco BS2", "com.bancobs2.bs2", "bs2"),
+        entry("Superdigital", "br.com.santander.superdigital", "superdigital"),
+        entry("Avenue", "com.avenue.avenueapp", "avenue"),
+        entry("Binance", "com.binance.dev", "binance"),
+        entry("99Pay", "com.taxis99", "99pay"),
+        entry("MagaluPay", "com.luizalabs.magalu.pay", "magalupay"),
+        entry("Asaas", "com.asaas.app", "asaas"),
+        entry("Iti Itaucard", "br.com.itaucard.activity", "itaucard"),
+        entry("Google Pay", "com.google.android.apps.walletnfcrel", "google pay", "gpay"),
+        entry("Nubank PJ", "com.nu.production.pj", "nubank pj")
     )
 
     val banks: List<BankApp> = entries.map { it.bank }
@@ -87,13 +102,22 @@ object BankCatalog {
         banks.associateBy { it.packageName.lowercase(Locale.ROOT) }
 
     /**
-     * Resolve o banco pelo pacote exato (rápido), por palavras-chave do
-     * pacote/nome do app ou, por último, por termos genéricos de banco.
+     * Resolve o banco pelo pacote exato (rápido), por prefixo de pacote conhecido,
+     * por palavras-chave do pacote/nome do app ou, por último, por termos
+     * genéricos de banco.
      */
     fun resolve(packageName: String, appLabel: String): BankApp? {
-        byPackage[packageName.lowercase(Locale.ROOT)]?.let { return it }
-
         val normalizedPackage = packageName.lowercase(Locale.ROOT)
+
+        byPackage[normalizedPackage]?.let { return it }
+
+        // Variações do mesmo app (flavors/sufixos como .debug, .br, etc.).
+        banks.firstOrNull { known ->
+            val knownPackage = known.packageName.lowercase(Locale.ROOT)
+            normalizedPackage.startsWith("$knownPackage.") ||
+                knownPackage.startsWith("$normalizedPackage.")
+        }?.let { return it }
+
         val normalizedLabel = normalize(appLabel)
 
         val catalogMatch = entries

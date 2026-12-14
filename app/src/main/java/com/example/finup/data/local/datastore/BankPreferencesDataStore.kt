@@ -20,8 +20,10 @@ private val Context.bankPreferences: DataStore<Preferences> by preferencesDataSt
 /**
  * Preferências de quais bancos devem ter notificações capturadas.
  *
- * Quando o usuário nunca alterou a seleção, todos os bancos do catálogo são
- * considerados habilitados.
+ * Armazenamos apenas os pacotes DESABILITADOS. Isso significa que:
+ * - por padrão (sem preferência salva) todos os bancos são monitorados;
+ * - bancos novos adicionados ao catálogo passam a ser monitorados automaticamente;
+ * - o usuário só precisa mexer se quiser desativar um banco específico.
  */
 class BankPreferencesDataStore(
     private val context: Context
@@ -36,21 +38,38 @@ class BankPreferencesDataStore(
             }
         }
         .map { preferences ->
-            preferences[ENABLED_BANK_PACKAGES] ?: BankCatalog.allPackageNames
+            // Migração suave: se a chave antiga (lista de habilitados) existir,
+            // respeitamos-a; caso contrário usamos o modelo novo (desabilitados).
+            val legacyEnabled = preferences[LEGACY_ENABLED_BANK_PACKAGES]
+            if (legacyEnabled != null) {
+                legacyEnabled
+            } else {
+                val disabled = preferences[DISABLED_BANK_PACKAGES] ?: emptySet()
+                BankCatalog.allPackageNames - disabled
+            }
         }
 
     suspend fun updateBankEnabled(packageName: String, enabled: Boolean) {
         context.bankPreferences.edit { preferences ->
-            val current = preferences[ENABLED_BANK_PACKAGES] ?: BankCatalog.allPackageNames
-            preferences[ENABLED_BANK_PACKAGES] = if (enabled) {
-                current + packageName
+            // Ao gravar, migramos para o modelo novo baseado em desabilitados.
+            val disabled = preferences[DISABLED_BANK_PACKAGES]
+                ?: preferences[LEGACY_ENABLED_BANK_PACKAGES]?.let { legacy ->
+                    BankCatalog.allPackageNames - legacy
+                }
+                ?: emptySet()
+
+            preferences[DISABLED_BANK_PACKAGES] = if (enabled) {
+                disabled - packageName
             } else {
-                current - packageName
+                disabled + packageName
             }
+            // Remove a chave legada para não conflitar em leituras futuras.
+            preferences.remove(LEGACY_ENABLED_BANK_PACKAGES)
         }
     }
 
     private companion object {
-        val ENABLED_BANK_PACKAGES = stringSetPreferencesKey("enabled_bank_packages")
+        val DISABLED_BANK_PACKAGES = stringSetPreferencesKey("disabled_bank_packages")
+        val LEGACY_ENABLED_BANK_PACKAGES = stringSetPreferencesKey("enabled_bank_packages")
     }
 }
