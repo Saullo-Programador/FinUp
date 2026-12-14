@@ -8,13 +8,12 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalContext
 
 /**
  * Esquema claro do FinUp.
- *
- * Superfícies levemente esverdeadas para reforçar a identidade financeira sem
- * cansar a vista; textos em verde quase preto para manter alto contraste.
  */
 private val LightColorScheme = lightColorScheme(
     primary = FinGreen40,
@@ -62,9 +61,6 @@ private val LightColorScheme = lightColorScheme(
 
 /**
  * Esquema escuro do FinUp.
- *
- * Fundos quase pretos com subtom verde; o esmeralda claro vira cor de destaque
- * e o dourado aparece em avisos/metas. Contraste calibrado para uso noturno.
  */
 private val DarkColorScheme = darkColorScheme(
     primary = FinGreen80,
@@ -113,8 +109,7 @@ private val DarkColorScheme = darkColorScheme(
 @Composable
 fun FinUpTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // A marca FinUp usa uma paleta fixa de finanças; desligado por padrão para
-    // que o wallpaper do Android 12+ não sobrescreva a identidade do app.
+    // A marca FinUp usa paleta fixa por padrão para preservar identidade.
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
@@ -127,10 +122,21 @@ fun FinUpTheme(
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
     }
+    val extendedColors = if (darkTheme) DarkFinUpColors else LightFinUpColors
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+    CompositionLocalProvider(LocalFinUpColors provides extendedColors) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = Typography,
+            content = content
+        )
+    }
+}
+
+/** Acesso às cores semânticas extras do FinUp (hero, borda, chip etc.). */
+object FinUpThemeExtras {
+    val colors: FinUpColors
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalFinUpColors.current
 }
