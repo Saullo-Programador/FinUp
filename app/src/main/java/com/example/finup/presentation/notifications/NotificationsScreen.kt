@@ -45,6 +45,7 @@ import com.example.finup.util.formatTimestamp
 @Composable
 fun NotificationsScreen(
     onOpenBanks: () -> Unit,
+    onOpenStatement: () -> Unit,
     viewModel: NotificationsViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
@@ -69,6 +70,14 @@ fun NotificationsScreen(
                     actionIconContentColor = MaterialTheme.colorScheme.primary
                 ),
                 actions = {
+                    TextButton(
+                        onClick = onOpenStatement,
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = MaterialTheme.colorScheme.primary
+                        )
+                    ) {
+                        Text("Extrato")
+                    }
                     TextButton(
                         onClick = onOpenBanks,
                         colors = ButtonDefaults.textButtonColors(

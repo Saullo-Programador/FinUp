@@ -2,8 +2,10 @@ package com.example.finup.di
 
 import com.example.finup.data.repository.BankRepositoryImpl
 import com.example.finup.data.repository.NotificationRepositoryImpl
+import com.example.finup.data.repository.TransactionRepositoryImpl
 import com.example.finup.domain.repository.BankRepository
 import com.example.finup.domain.repository.NotificationRepository
+import com.example.finup.domain.repository.TransactionRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -25,4 +27,10 @@ abstract class RepositoryModule {
     abstract fun bindBankRepository(
         implementation: BankRepositoryImpl
     ): BankRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindTransactionRepository(
+        implementation: TransactionRepositoryImpl
+    ): TransactionRepository
 }

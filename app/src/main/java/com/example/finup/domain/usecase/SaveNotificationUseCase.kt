@@ -2,17 +2,26 @@ package com.example.finup.domain.usecase
 
 import com.example.finup.domain.model.AppNotification
 import com.example.finup.domain.repository.NotificationRepository
+import com.example.finup.domain.repository.TransactionRepository
 import javax.inject.Inject
 
 /**
- * Guarda uma notificação bancária e aplica a política de retenção do histórico.
+ * Guarda uma notificação bancária, tenta extrair uma transação financeira
+ * (valor/tipo/estabelecimento) e aplica a política de retenção do histórico.
  */
 class SaveNotificationUseCase @Inject constructor(
-    private val notificationRepository: NotificationRepository
+    private val notificationRepository: NotificationRepository,
+    private val transactionRepository: TransactionRepository,
+    private val parseBankNotificationUseCase: ParseBankNotificationUseCase
 ) {
 
     suspend operator fun invoke(notification: AppNotification) {
         notificationRepository.save(notification)
+
+        parseBankNotificationUseCase(notification)?.let { transaction ->
+            transactionRepository.upsert(transaction)
+        }
+
         notificationRepository.prune(
             cutoffTimestamp = notification.timestamp - RETENTION_MILLIS,
             maxItems = MAX_STORED_NOTIFICATIONS

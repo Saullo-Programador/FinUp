@@ -138,40 +138,64 @@ class NotificationReaderService : NotificationListenerService() {
     }
 
     /**
-     * Descarta notificações irrelevantes antes mesmo de consultar o banco:
-     * resumos de grupo, notificações contínuas/serviços em primeiro plano e
-     * as do próprio FinUp.
+     * Descarta apenas o que claramente não é uma notificação bancária útil:
+     * o próprio FinUp e serviços em primeiro plano. Resumos de grupo e
+     * notificações contínuas são mantidos porque alguns bancos publicam a
+     * informação de pagamento/recebimento apenas nesse formato.
      */
     private fun shouldConsider(sbn: StatusBarNotification): Boolean {
         if (sbn.packageName == packageName) return false
 
-        val flags = sbn.notification?.flags ?: return false
-        if (flags and Notification.FLAG_GROUP_SUMMARY != 0) return false
+        val notification = sbn.notification ?: return false
+        val flags = notification.flags
         if (flags and Notification.FLAG_FOREGROUND_SERVICE != 0) return false
-        if (sbn.isOngoing) return false
 
         return true
     }
 
-    private fun notificationTitle(notification: Notification?): String =
-        notification?.extras
-            ?.getCharSequence(Notification.EXTRA_TITLE)
-            ?.toString()
-            ?.trim()
-            .orEmpty()
+    private fun notificationTitle(notification: Notification?): String {
+        val extras = notification?.extras ?: return String()
+        val title = extras.getCharSequence(Notification.EXTRA_TITLE)
+            ?.toString()?.trim().orEmpty()
+        if (title.isNotBlank()) return title
+
+        // Algumas notificações trazem o nome/título em campos alternativos.
+        return extras.getCharSequence(Notification.EXTRA_TITLE_BIG)
+            ?.toString()?.trim().orEmpty()
+            .ifBlank {
+                extras.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE)
+                    ?.toString()?.trim().orEmpty()
+            }
+    }
 
     private fun notificationContent(notification: Notification?): String {
         val extras = notification?.extras ?: return String()
 
         val bigText = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)
+            ?.toString()?.trim().orEmpty()
         val text = extras.getCharSequence(Notification.EXTRA_TEXT)
+            ?.toString()?.trim().orEmpty()
+        val subText = extras.getCharSequence(Notification.EXTRA_SUB_TEXT)
+            ?.toString()?.trim().orEmpty()
+        val summaryText = extras.getCharSequence(Notification.EXTRA_SUMMARY_TEXT)
+            ?.toString()?.trim().orEmpty()
         val textLines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
-            ?.firstOrNull()
-
-        return (bigText ?: text ?: textLines)
-            ?.toString()
-            ?.trim()
+            ?.mapNotNull { it?.toString()?.trim()?.takeIf(String::isNotEmpty) }
+            ?.joinToString(" • ")
             .orEmpty()
+
+        // Prefere o texto mais completo; evita duplicar quando bigText == text.
+        val candidates = listOf(bigText, textLines, text, summaryText, subText)
+        val primary = candidates.firstOrNull { it.isNotBlank() }.orEmpty()
+        val secondary = candidates.firstOrNull {
+            it.isNotBlank() && !primary.contains(it, ignoreCase = true) && !it.contains(primary, ignoreCase = true)
+        }.orEmpty()
+
+        return when {
+            primary.isBlank() -> String()
+            secondary.isBlank() -> primary
+            else -> "$primary — $secondary"
+        }
     }
 
     private fun resolveAppLabel(packageName: String): String = try {
