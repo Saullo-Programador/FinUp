@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.FinUp" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Tema base claro. O Compose controla as cores reais (ver Theme.kt);
+         aqui definimos apenas janela, barras do sistema e fundo do splash. -->
+    <style name="Theme.FinUp" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/fin_window_background</item>
+        <item name="android:colorPrimary">@color/fin_primary</item>
+        <item name="android:colorAccent">@color/fin_tertiary</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
 </resources>
