@@ -7,10 +7,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.finup.presentation.banks.BanksScreen
 import com.example.finup.presentation.notifications.NotificationsScreen
+import com.example.finup.presentation.statement.StatementScreen
 
 object Routes {
     const val NOTIFICATIONS = "notifications"
     const val BANKS = "banks"
+    const val STATEMENT = "statement"
 }
 
 @Composable
@@ -23,12 +25,19 @@ fun AppNavigation(
     ) {
         composable(Routes.NOTIFICATIONS) {
             NotificationsScreen(
-                onOpenBanks = { navController.navigate(Routes.BANKS) }
+                onOpenBanks = { navController.navigate(Routes.BANKS) },
+                onOpenStatement = { navController.navigate(Routes.STATEMENT) }
             )
         }
 
         composable(Routes.BANKS) {
             BanksScreen(
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(Routes.STATEMENT) {
+            StatementScreen(
                 onBack = { navController.popBackStack() }
             )
         }

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.example.finup.data.local.database.AppDatabase
 import com.example.finup.data.local.database.NotificationDao
+import com.example.finup.data.local.database.TransactionDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -29,4 +30,8 @@ object DatabaseModule {
     @Provides
     fun provideNotificationDao(database: AppDatabase): NotificationDao =
         database.notificationDao()
+
+    @Provides
+    fun provideTransactionDao(database: AppDatabase): TransactionDao =
+        database.transactionDao()
 }
