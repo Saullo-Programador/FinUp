@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Tema base escuro. Mantém as barras transparentes para o Compose
+         desenhar por baixo e usa fundo quase preto com subtom verde. -->
+    <style name="Theme.FinUp" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/fin_window_background_dark</item>
+        <item name="android:colorPrimary">@color/fin_primary_dark</item>
+        <item name="android:colorAccent">@color/fin_tertiary_dark</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
