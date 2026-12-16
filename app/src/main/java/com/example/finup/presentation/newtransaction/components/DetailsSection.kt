@@ -1,7 +1,10 @@
 package com.example.finup.presentation.newtransaction.components
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.material.icons.outlined.CalendarToday
@@ -19,19 +22,26 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.finup.domain.model.CategoryTransaction
 import com.example.finup.presentation.components.FinUpDropdownField
 import com.example.finup.presentation.components.FinUpSelectorField
 import com.example.finup.presentation.components.FinUpTextField
 import com.example.finup.presentation.components.FormField
+import com.example.finup.presentation.components.icon
 import com.example.finup.presentation.newtransaction.NewTransactionActions
 import com.example.finup.presentation.newtransaction.NewTransactionUiState
+import com.example.finup.presentation.theme.FinUpTheme
 import com.example.finup.presentation.theme.FinUpThemeExtras
+import com.example.finup.presentation.theme.toFinUpColor
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+
+@RequiresApi(Build.VERSION_CODES.O)
 
 @Composable
 fun DetailsSection(
@@ -64,14 +74,18 @@ fun DetailsSection(
         }
 
         FormField(label = "Categoria", error = state.errors.category) {
-            FinUpDropdownField(
+            FinUpDropdownField<CategoryTransaction>(
                 selected = state.category,
-                options = state.categories,
-                optionLabel = { it },
+                options = state.availableCategories,
+                optionLabel = { it.name },
+                optionIcon = { it.iconKey.icon },
+                optionTint = { it.colorHex.toFinUpColor() },
                 onSelect = actions.onCategoryChange,
                 icon = Icons.Outlined.Sell,
                 placeholder = "Selecionar categoria",
                 hasError = state.errors.category != null,
+                createLabel = "Criar nova categoria",
+                onCreateClick = actions.categories.onOpen,
             )
         }
     }
@@ -84,6 +98,7 @@ fun DetailsSection(
         )
     }
 }
+@RequiresApi(Build.VERSION_CODES.O)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -115,9 +130,23 @@ private fun TransactionDatePicker(
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 private fun LocalDate.toFieldLabel(): String {
     val formatted = format(
         DateTimeFormatter.ofPattern("d 'de' MMM 'de' yyyy", Locale.forLanguageTag("pt-BR")),
     )
     return if (this == LocalDate.now()) "Hoje, $formatted" else formatted
+}
+
+@RequiresApi(Build.VERSION_CODES.O)
+@Preview(showBackground = true)
+@Composable
+private fun DetailsSectionPreview() {
+    FinUpTheme {
+        DetailsSection(
+            state = NewTransactionUiState(),
+            actions = NewTransactionActions(),
+            modifier = Modifier.padding(16.dp),
+        )
+    }
 }

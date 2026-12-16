@@ -2,28 +2,58 @@ package com.example.finup.presentation.newtransaction
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.finup.domain.model.CategoryIconKey
+import com.example.finup.domain.model.CategoryTransaction
 import com.example.finup.domain.model.NewTransaction
 import com.example.finup.domain.model.PaymentMethod
 import com.example.finup.domain.model.TransactionType
+import com.example.finup.domain.model.defaultCategories
+import com.example.finup.domain.usecase.ObserveCategoriesUseCase
+import com.example.finup.domain.usecase.SaveCategoryUseCase
 import com.example.finup.domain.usecase.SaveManualTransactionUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
+import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class NewTransactionViewModel @Inject constructor(
     private val saveManualTransactionUseCase: SaveManualTransactionUseCase,
+    observeCategoriesUseCase: ObserveCategoriesUseCase,
+    private val saveCategoryUseCase: SaveCategoryUseCase,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(NewTransactionUiState())
     val uiState = _uiState.asStateFlow()
 
+    init {
+        viewModelScope.launch {
+            _uiState
+                .map { it.type }
+                .distinctUntilChanged()
+                .flatMapLatest { type -> observeCategoriesUseCase(type) }
+                .collect { categories ->
+                    _uiState.update { it.copy(savedCategories = categories) }
+                }
+        }
+    }
+
     fun onTypeChange(type: TransactionType) = _uiState.update {
-        if (it.type == type) it else it.copy(type = type, category = null)
+        if (it.type == type) it else it.copy(
+            type = type,
+            category = null,
+            errors = it.errors.copy(category = null),
+            newCategory = NewCategoryDraft(type = type),
+        )
     }
 
     fun onAmountChange(cents: Long) = _uiState.update {
@@ -36,7 +66,7 @@ class NewTransactionViewModel @Inject constructor(
 
     fun onDateChange(date: LocalDate) = _uiState.update { it.copy(date = date) }
 
-    fun onCategoryChange(category: String) = _uiState.update {
+    fun onCategoryChange(category: CategoryTransaction) = _uiState.update {
         it.copy(category = category, errors = it.errors.copy(category = null))
     }
 
@@ -54,6 +84,94 @@ class NewTransactionViewModel @Inject constructor(
     }
 
     fun onNotesChange(value: String) = _uiState.update { it.copy(notes = value) }
+
+    fun onOpenCategorySheet() = _uiState.update {
+        it.copy(
+            isCategorySheetVisible = true,
+            newCategory = NewCategoryDraft(type = it.type),
+        )
+    }
+
+    fun onCloseCategorySheet() = _uiState.update {
+        it.copy(
+            isCategorySheetVisible = false,
+            newCategory = NewCategoryDraft(type = it.type),
+        )
+    }
+
+    fun onNewCategoryNameChange(value: String) = _uiState.update {
+        it.copy(newCategory = it.newCategory.copy(name = value, nameError = null))
+    }
+
+    fun onNewCategoryIconChange(iconKey: CategoryIconKey) = _uiState.update {
+        it.copy(newCategory = it.newCategory.copy(iconKey = iconKey))
+    }
+
+    fun onNewCategoryColorChange(colorHex: String) = _uiState.update {
+        it.copy(newCategory = it.newCategory.copy(colorHex = colorHex))
+    }
+
+    fun onNewCategoryTypeChange(type: TransactionType) = _uiState.update {
+        it.copy(newCategory = it.newCategory.copy(type = type, nameError = null))
+    }
+
+    fun createCategory() {
+        val state = _uiState.value
+        if (state.newCategory.isSaving) return
+
+        val name = state.newCategory.name.trim()
+        val categoriesOfChosenType = (defaultCategories + state.savedCategories)
+            .filter { it.type == state.newCategory.type }
+        val error = when {
+            name.isBlank() -> "Informe o nome da categoria"
+            categoriesOfChosenType.any { it.name.equals(name, ignoreCase = true) } ->
+                "Já existe uma categoria com esse nome"
+            else -> null
+        }
+        if (error != null) {
+            _uiState.update { it.copy(newCategory = it.newCategory.copy(nameError = error)) }
+            return
+        }
+
+        val category = CategoryTransaction(
+            id = "custom-${UUID.randomUUID()}",
+            name = name,
+            type = state.newCategory.type,
+            iconKey = state.newCategory.iconKey,
+            colorHex = state.newCategory.colorHex,
+        )
+        _uiState.update { it.copy(newCategory = it.newCategory.copy(isSaving = true, nameError = null)) }
+
+        viewModelScope.launch {
+            runCatching { saveCategoryUseCase(category) }
+                .onSuccess {
+                    _uiState.update { current ->
+                        current.copy(
+                            type = category.type,
+                            category = category,
+                            errors = current.errors.copy(category = null),
+                            savedCategories = if (current.type == category.type) {
+                                current.savedCategories + category
+                            } else {
+                                current.savedCategories
+                            },
+                            isCategorySheetVisible = false,
+                            newCategory = NewCategoryDraft(type = category.type),
+                        )
+                    }
+                }
+                .onFailure {
+                    _uiState.update { current ->
+                        current.copy(
+                            newCategory = current.newCategory.copy(
+                                isSaving = false,
+                                nameError = "Não foi possível salvar a categoria",
+                            ),
+                        )
+                    }
+                }
+        }
+    }
 
     fun save() {
         val state = _uiState.value
@@ -79,7 +197,7 @@ class NewTransactionViewModel @Inject constructor(
                         amountCents = state.amountCents,
                         description = state.description.trim(),
                         date = state.date,
-                        category = state.category!!,
+                        category = state.category!!.name,
                         paymentMethod = state.paymentMethod,
                         installments = state.installments,
                         account = state.account!!,
