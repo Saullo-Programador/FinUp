@@ -13,9 +13,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -27,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -175,7 +178,12 @@ fun <T> FinUpDropdownField(
     placeholder: String = "",
     enabled: Boolean = true,
     hasError: Boolean = false,
+    optionIcon: ((T) -> ImageVector)? = null,
+    optionTint: ((T) -> Color)? = null,
+    createLabel: String? = null,
+    onCreateClick: (() -> Unit)? = null,
 ) {
+    val colors = FinUpThemeExtras.colors
     var expanded by remember { mutableStateOf(false) }
 
     Box(modifier) {
@@ -191,10 +199,36 @@ fun <T> FinUpDropdownField(
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             options.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(optionLabel(option)) },
+                    text = { Text(optionLabel(option), color = colors.textPrimary) },
+                    leadingIcon = optionIcon?.let { resolve ->
+                        {
+                            Icon(
+                                imageVector = resolve(option),
+                                contentDescription = null,
+                                tint = optionTint?.invoke(option) ?: colors.textSecondary,
+                            )
+                        }
+                    },
                     onClick = {
                         onSelect(option)
                         expanded = false
+                    },
+                )
+            }
+            if (createLabel != null && onCreateClick != null) {
+                HorizontalDivider(color = colors.border)
+                DropdownMenuItem(
+                    text = { Text(createLabel, color = colors.brand) },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Outlined.Add,
+                            contentDescription = null,
+                            tint = colors.brand,
+                        )
+                    },
+                    onClick = {
+                        expanded = false
+                        onCreateClick()
                     },
                 )
             }

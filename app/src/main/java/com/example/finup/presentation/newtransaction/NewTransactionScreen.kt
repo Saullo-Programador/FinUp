@@ -29,16 +29,30 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.finup.domain.model.CategoryIconKey
+import com.example.finup.domain.model.CategoryTransaction
 import com.example.finup.domain.model.PaymentMethod
 import com.example.finup.domain.model.TransactionType
+import com.example.finup.presentation.components.HeaderComponents
 import com.example.finup.presentation.newtransaction.components.AmountCard
+import com.example.finup.presentation.newtransaction.components.CategoryCreateSheet
 import com.example.finup.presentation.newtransaction.components.DetailsSection
 import com.example.finup.presentation.newtransaction.components.PaymentSection
-import com.example.finup.presentation.newtransaction.components.TransactionHeader
 import com.example.finup.presentation.newtransaction.components.TypeSelector
 import com.example.finup.presentation.theme.FinUpTheme
 import com.example.finup.presentation.theme.FinUpThemeExtras
 import java.time.LocalDate
+
+/** Eventos do bottom sheet de criação de categoria. */
+data class NewCategoryActions(
+    val onOpen: () -> Unit = {},
+    val onDismiss: () -> Unit = {},
+    val onNameChange: (String) -> Unit = {},
+    val onIconChange: (CategoryIconKey) -> Unit = {},
+    val onColorChange: (String) -> Unit = {},
+    val onTypeChange: (TransactionType) -> Unit = {},
+    val onCreate: () -> Unit = {},
+)
 
 /** Eventos da tela agrupados, para não passar dez lambdas soltas. */
 data class NewTransactionActions(
@@ -47,12 +61,13 @@ data class NewTransactionActions(
     val onAmountChange: (Long) -> Unit = {},
     val onDescriptionChange: (String) -> Unit = {},
     val onDateChange: (LocalDate) -> Unit = {},
-    val onCategoryChange: (String) -> Unit = {},
+    val onCategoryChange: (CategoryTransaction) -> Unit = {},
     val onPaymentMethodChange: (PaymentMethod) -> Unit = {},
     val onInstallmentsChange: (Int) -> Unit = {},
     val onAccountChange: (String) -> Unit = {},
     val onNotesChange: (String) -> Unit = {},
     val onSave: () -> Unit = {},
+    val categories: NewCategoryActions = NewCategoryActions(),
 )
 
 @Composable
@@ -85,6 +100,15 @@ fun NewTransactionRoute(
             onAccountChange = viewModel::onAccountChange,
             onNotesChange = viewModel::onNotesChange,
             onSave = viewModel::save,
+            categories = NewCategoryActions(
+                onOpen = viewModel::onOpenCategorySheet,
+                onDismiss = viewModel::onCloseCategorySheet,
+                onNameChange = viewModel::onNewCategoryNameChange,
+                onIconChange = viewModel::onNewCategoryIconChange,
+                onColorChange = viewModel::onNewCategoryColorChange,
+                onTypeChange = viewModel::onNewCategoryTypeChange,
+                onCreate = viewModel::createCategory,
+            ),
         ),
     )
 }
@@ -107,7 +131,11 @@ fun NewTransactionScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            TransactionHeader(onBack = actions.onBack)
+            HeaderComponents(
+                onBack = actions.onBack,
+                titulo = "Nova transação",
+                subtitulo = "Registre uma entrada ou saída."
+            )
             TypeSelector(selected = state.type, onSelect = actions.onTypeChange)
             AmountCard(
                 amountCents = state.amountCents,
@@ -130,6 +158,18 @@ fun NewTransactionScreen(
             ) {
                 Icon(Icons.Outlined.Check, null, Modifier.padding(end = 8.dp).size(18.dp))
                 Text("Salvar transação", style = MaterialTheme.typography.titleSmall)
+            }
+
+            if (state.isCategorySheetVisible) {
+                CategoryCreateSheet(
+                    draft = state.newCategory,
+                    onDismiss = actions.categories.onDismiss,
+                    onNameChange = actions.categories.onNameChange,
+                    onIconChange = actions.categories.onIconChange,
+                    onColorChange = actions.categories.onColorChange,
+                    onTypeChange = actions.categories.onTypeChange,
+                    onCreate = actions.categories.onCreate,
+                )
             }
         }
     }

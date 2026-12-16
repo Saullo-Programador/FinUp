@@ -42,18 +42,18 @@ val LightFinUpColors = FinUpColors(
     onBrand = FinNeutral100,
     hero = FinGreen30,
     onHero = FinNeutral100,
-    onHeroMuted = Color(0xFFC3D8CB),
+    onHeroMuted = Color(0xFFD8CCEB),
     heroAccent = FinGreen80,
     chip = FinTeal90,
     chartBar = FinTeal80,
-    income = FinGreen40,
-    incomeContainer = FinGreen90,
+    income = Color(0xFF2E7D5B),
+    incomeContainer = Color(0xFFDFF3E8),
     expense = FinRed40,
     expenseContainer = FinRed90,
     warning = FinGold40,
     warningContainer = FinGold90,
-    purple = Color(0xFF7A4E9E),
-    purpleContainer = Color(0xFFF0E8F6),
+    purple = FinGreen40,
+    purpleContainer = FinGreen90,
 )
 
 val DarkFinUpColors = FinUpColors(
@@ -65,20 +65,27 @@ val DarkFinUpColors = FinUpColors(
     brand = FinGreen80,
     brandStrong = FinGreen90,
     onBrand = FinGreen10,
-    hero = Color(0xFF18442F),
+    hero = Color(0xFF3B2D5C),
     onHero = FinNeutral100,
-    onHeroMuted = Color(0xFFB7CFC0),
+    onHeroMuted = Color(0xFFD0C6E0),
     heroAccent = FinGreen80,
     chip = FinTeal30,
-    chartBar = Color(0xFF3F6B52),
-    income = FinGreen80,
+    chartBar = Color(0xFF6B5C86),
+    income = Color(0xFF7DD3A8),
     incomeContainer = Color(0xFF1D3528),
     expense = FinRed80,
     expenseContainer = Color(0xFF3B231E),
     warning = FinGold80,
     warningContainer = Color(0xFF3A2C1C),
-    purple = Color(0xFFC39BE2),
-    purpleContainer = Color(0xFF2E2438),
+    purple = FinGreen80,
+    purpleContainer = Color(0xFF352A4A),
 )
 
 val LocalFinUpColors = staticCompositionLocalOf { LightFinUpColors }
+
+/** Converte o hex persistido na categoria (#RRGGBB ou #AARRGGBB) em Color. */
+fun String.toFinUpColor(): Color {
+    val value = removePrefix("#")
+    val argb = if (value.length == 6) "FF$value" else value
+    return runCatching { Color(argb.toLong(16)) }.getOrDefault(Color(0xFF9E9E9E))
+}

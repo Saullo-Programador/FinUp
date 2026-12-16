@@ -11,6 +11,7 @@ import androidx.compose.material.icons.outlined.SouthWest
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.finup.presentation.components.FinUpCard
@@ -29,12 +30,21 @@ fun IncomeExpenseRow(
     Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         FinUpCard(modifier = Modifier.weight(1f)) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                IconBadge(
-                    icon = Icons.Outlined.SouthWest,
-                    tint = colors.income,
-                    container = colors.incomeContainer,
-                )
-                Text("Entradas", style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    IconBadge(
+                        icon = Icons.Outlined.SouthWest,
+                        tint = colors.income,
+                        container = colors.incomeContainer,
+                    )
+                    Text(
+                        "Entradas",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textSecondary
+                    )
+                }
                 Text(
                     text = if (isVisible) incomeCents.toBrl() else "R$ ••••",
                     style = MaterialTheme.typography.titleLarge,
@@ -44,12 +54,21 @@ fun IncomeExpenseRow(
         }
         FinUpCard(modifier = Modifier.weight(1f)) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                IconBadge(
-                    icon = Icons.Outlined.NorthEast,
-                    tint = colors.expense,
-                    container = colors.expenseContainer,
-                )
-                Text("Saídas", style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    IconBadge(
+                        icon = Icons.Outlined.NorthEast,
+                        tint = colors.expense,
+                        container = colors.expenseContainer,
+                    )
+                    Text(
+                        "Saídas",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textSecondary
+                    )
+                }
                 Text(
                     text = if (isVisible) expenseCents.toBrl() else "R$ ••••",
                     style = MaterialTheme.typography.titleLarge,

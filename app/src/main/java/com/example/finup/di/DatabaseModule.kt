@@ -3,6 +3,7 @@ package com.example.finup.di
 import android.content.Context
 import androidx.room.Room
 import com.example.finup.data.local.database.AppDatabase
+import com.example.finup.data.local.database.CategoryDao
 import com.example.finup.data.local.database.NotificationDao
 import com.example.finup.data.local.database.TransactionDao
 import dagger.Module
@@ -24,7 +25,9 @@ object DatabaseModule {
         context,
         AppDatabase::class.java,
         AppDatabase.NAME
-    ).fallbackToDestructiveMigration(dropAllTables = true)
+    )
+        .addMigrations(AppDatabase.MIGRATION_2_3)
+        .fallbackToDestructiveMigration(dropAllTables = true)
         .build()
 
     @Provides
@@ -34,4 +37,8 @@ object DatabaseModule {
     @Provides
     fun provideTransactionDao(database: AppDatabase): TransactionDao =
         database.transactionDao()
+
+    @Provides
+    fun provideCategoryDao(database: AppDatabase): CategoryDao =
+        database.categoryDao()
 }

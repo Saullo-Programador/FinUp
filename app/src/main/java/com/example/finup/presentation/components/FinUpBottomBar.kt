@@ -1,6 +1,7 @@
 package com.example.finup.presentation.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,9 +29,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.finup.presentation.theme.FinUpTheme
 import com.example.finup.presentation.theme.FinUpThemeExtras
 
 enum class FinUpDestination(val label: String, val icon: ImageVector) {
@@ -64,7 +69,7 @@ fun FinUpBottomBar(
             shadowElevation = 6.dp,
         ) {
             Row(
-                modifier = Modifier.padding(vertical = 8.dp),
+                modifier = Modifier.padding(vertical = 8.dp, horizontal = 5.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
                 val items = FinUpDestination.entries
@@ -100,11 +105,24 @@ private fun BarItem(
 
     Column(
         modifier = modifier
+            .clip(RoundedCornerShape(50.dp))
             .selectable(selected = selected, role = Role.Tab) { onSelect(destination) }
             .padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(destination.icon, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
         Text(destination.label, style = MaterialTheme.typography.labelMedium, color = color)
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun FinUpBottomBarPreview() {
+    FinUpTheme {
+        FinUpBottomBar(
+            selected = FinUpDestination.HOME,
+            onSelect = {},
+            onAddClick = {}
+        )
     }
 }

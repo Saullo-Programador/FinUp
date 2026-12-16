@@ -1,5 +1,7 @@
 package com.example.finup.presentation.home
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -31,6 +33,7 @@ import com.example.finup.presentation.theme.FinUpTheme
 import com.example.finup.presentation.theme.FinUpThemeExtras
 
 /** Stateful: liga o ViewModel à tela. */
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun HomeRoute(
     isDarkTheme: Boolean,

@@ -1,4 +1,4 @@
-package com.example.finup.presentation.newtransaction.components
+package com.example.finup.presentation.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -16,15 +16,23 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.finup.presentation.theme.FinUpTheme
 import com.example.finup.presentation.theme.FinUpThemeExtras
 
+
 @Composable
-fun TransactionHeader(onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun HeaderComponents(
+    onBack: () -> Unit,
+    titulo: String,
+    subtitulo: String,
+    modifier: Modifier = Modifier
+) {
     val colors = FinUpThemeExtras.colors
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Surface(
@@ -40,12 +48,25 @@ fun TransactionHeader(onBack: () -> Unit, modifier: Modifier = Modifier) {
             }
         }
         Column {
-            Text("Nova transação", style = MaterialTheme.typography.headlineSmall, color = colors.textPrimary)
+            Text(titulo, style = MaterialTheme.typography.headlineSmall, color = colors.textPrimary)
             Text(
-                "Registre uma entrada ou saída.",
+                subtitulo,
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.textSecondary,
             )
         }
+    }
+}
+
+
+@Preview(showBackground = true)
+@Composable
+private fun HeaderPreview() {
+    FinUpTheme {
+        HeaderComponents(
+            onBack = {},
+            titulo = "Nova transação",
+            subtitulo = "Registre uma entrada ou saída."
+        )
     }
 }
