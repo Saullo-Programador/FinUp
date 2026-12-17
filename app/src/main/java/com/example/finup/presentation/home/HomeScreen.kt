@@ -40,6 +40,7 @@ fun HomeRoute(
     onToggleTheme: () -> Unit,
     onAddTransaction: () -> Unit,
     onOpenStatement: () -> Unit,
+    onOpenGoals: () -> Unit,
     onOpenSettings: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -53,6 +54,7 @@ fun HomeRoute(
         onMonthClick = { /* TODO: seletor de mês */ },
         onAddTransaction = onAddTransaction,
         onOpenStatement = onOpenStatement,
+        onOpenGoals = onOpenGoals,
         onOpenSettings = onOpenSettings,
     )
 }
@@ -67,6 +69,7 @@ fun HomeScreen(
     onMonthClick: () -> Unit,
     onAddTransaction: () -> Unit,
     onOpenStatement: () -> Unit,
+    onOpenGoals: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -81,7 +84,7 @@ fun HomeScreen(
                     when (it) {
                         FinUpDestination.HOME -> Unit
                         FinUpDestination.STATEMENT -> onOpenStatement()
-                        FinUpDestination.GOALS -> Unit
+                        FinUpDestination.GOALS -> onOpenGoals()
                         FinUpDestination.PROFILE -> onOpenSettings()
                     }
                 },
@@ -175,7 +178,7 @@ private val previewState = HomeUiState(
 @Composable
 private fun HomeLightPreview() {
     FinUpTheme(darkTheme = false) {
-        HomeScreen(previewState, false, {}, {}, {}, {}, {}, {})
+        HomeScreen(previewState, false, {}, {}, {}, {}, {}, {}, {})
     }
 }
 
@@ -183,6 +186,6 @@ private fun HomeLightPreview() {
 @Composable
 private fun HomeDarkPreview() {
     FinUpTheme(darkTheme = true) {
-        HomeScreen(previewState, true, {}, {}, {}, {}, {}, {})
+        HomeScreen(previewState, true, {}, {}, {}, {}, {}, {}, {})
     }
 }

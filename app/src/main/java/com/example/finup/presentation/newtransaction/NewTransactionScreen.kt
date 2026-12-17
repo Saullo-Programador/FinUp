@@ -1,6 +1,8 @@
 package com.example.finup.presentation.newtransaction
 
+import android.os.Build
 import androidx.activity.compose.BackHandler
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -70,6 +72,7 @@ data class NewTransactionActions(
     val categories: NewCategoryActions = NewCategoryActions(),
 )
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun NewTransactionRoute(
     onClose: () -> Unit,
@@ -113,6 +116,7 @@ fun NewTransactionRoute(
     )
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun NewTransactionScreen(
     state: NewTransactionUiState,
@@ -133,8 +137,8 @@ fun NewTransactionScreen(
         ) {
             HeaderComponents(
                 onBack = actions.onBack,
-                titulo = "Nova transação",
-                subtitulo = "Registre uma entrada ou saída."
+                title = "Nova transação",
+                subtitle = "Registre uma entrada ou saída."
             )
             TypeSelector(selected = state.type, onSelect = actions.onTypeChange)
             AmountCard(
@@ -175,6 +179,7 @@ fun NewTransactionScreen(
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Preview(name = "Claro", widthDp = 360, heightDp = 900)
 @Composable
 private fun NewTransactionLightPreview() {
@@ -183,6 +188,7 @@ private fun NewTransactionLightPreview() {
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Preview(name = "Escuro", widthDp = 360, heightDp = 900)
 @Composable
 private fun NewTransactionDarkPreview() {
