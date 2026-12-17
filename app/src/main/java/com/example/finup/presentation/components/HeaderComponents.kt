@@ -25,8 +25,8 @@ import com.example.finup.presentation.theme.FinUpThemeExtras
 @Composable
 fun HeaderComponents(
     onBack: () -> Unit,
-    titulo: String,
-    subtitulo: String,
+    title: String,
+    subtitle: String,
     modifier: Modifier = Modifier
 ) {
     val colors = FinUpThemeExtras.colors
@@ -48,9 +48,9 @@ fun HeaderComponents(
             }
         }
         Column {
-            Text(titulo, style = MaterialTheme.typography.headlineSmall, color = colors.textPrimary)
+            Text(title, style = MaterialTheme.typography.headlineSmall, color = colors.textPrimary)
             Text(
-                subtitulo,
+                subtitle,
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.textSecondary,
             )
@@ -65,8 +65,8 @@ private fun HeaderPreview() {
     FinUpTheme {
         HeaderComponents(
             onBack = {},
-            titulo = "Nova transação",
-            subtitulo = "Registre uma entrada ou saída."
+            title = "Nova transação",
+            subtitle = "Registre uma entrada ou saída."
         )
     }
 }

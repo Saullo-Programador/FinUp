@@ -8,6 +8,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.finup.presentation.banks.BanksScreen
+import com.example.finup.presentation.goals.GoalsRoute
+import com.example.finup.presentation.goals.NewGoalRoute
 import com.example.finup.presentation.home.HomeRoute
 import com.example.finup.presentation.newtransaction.NewTransactionRoute
 import com.example.finup.presentation.notifications.NotificationsScreen
@@ -19,6 +21,8 @@ object Routes {
     const val NOTIFICATIONS = "notifications"
     const val BANKS = "banks"
     const val STATEMENT = "statement"
+    const val GOALS = "goals"
+    const val NEW_GOAL = "new_goal"
 }
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -38,6 +42,7 @@ fun AppNavigation(
                 onToggleTheme = onToggleTheme,
                 onAddTransaction = { navController.navigate(Routes.NEW_TRANSACTION) },
                 onOpenStatement = { navController.navigate(Routes.STATEMENT) },
+                onOpenGoals = { navController.navigate(Routes.GOALS) },
                 onOpenSettings = { navController.navigate(Routes.NOTIFICATIONS) },
             )
         }
@@ -64,6 +69,27 @@ fun AppNavigation(
         composable(Routes.STATEMENT) {
             StatementScreen(
                 onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(Routes.GOALS) {
+            GoalsRoute(
+                onAddTransaction = { navController.navigate(Routes.NEW_TRANSACTION) },
+                onNewGoal = { navController.navigate(Routes.NEW_GOAL) },
+                onNavigateHome = {
+                    navController.navigate(Routes.HOME) {
+                        popUpTo(Routes.HOME) { inclusive = false }
+                        launchSingleTop = true
+                    }
+                },
+                onNavigateStatement = { navController.navigate(Routes.STATEMENT) },
+                onNavigateSettings = { navController.navigate(Routes.NOTIFICATIONS) },
+            )
+        }
+
+        composable(Routes.NEW_GOAL) {
+            NewGoalRoute(
+                onClose = { navController.popBackStack() }
             )
         }
     }
