@@ -13,6 +13,8 @@ import com.example.finup.presentation.goals.NewGoalRoute
 import com.example.finup.presentation.home.HomeRoute
 import com.example.finup.presentation.newtransaction.NewTransactionRoute
 import com.example.finup.presentation.notifications.NotificationsScreen
+import com.example.finup.presentation.profile.ProfileRoute
+import com.example.finup.presentation.settings.SettingsRoute
 import com.example.finup.presentation.statement.StatementScreen
 
 object Routes {
@@ -23,6 +25,8 @@ object Routes {
     const val STATEMENT = "statement"
     const val GOALS = "goals"
     const val NEW_GOAL = "new_goal"
+    const val SETTINGS = "settings"
+    const val PROFILE = "profile"
 }
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -30,6 +34,7 @@ object Routes {
 fun AppNavigation(
     isDarkTheme: Boolean,
     onToggleTheme: () -> Unit,
+    onSetTheme: (Boolean) -> Unit,
     navController: NavHostController = rememberNavController()
 ) {
     NavHost(
@@ -43,7 +48,7 @@ fun AppNavigation(
                 onAddTransaction = { navController.navigate(Routes.NEW_TRANSACTION) },
                 onOpenStatement = { navController.navigate(Routes.STATEMENT) },
                 onOpenGoals = { navController.navigate(Routes.GOALS) },
-                onOpenSettings = { navController.navigate(Routes.NOTIFICATIONS) },
+                onOpenSettings = { navController.navigate(Routes.SETTINGS) },
             )
         }
 
@@ -76,14 +81,9 @@ fun AppNavigation(
             GoalsRoute(
                 onAddTransaction = { navController.navigate(Routes.NEW_TRANSACTION) },
                 onNewGoal = { navController.navigate(Routes.NEW_GOAL) },
-                onNavigateHome = {
-                    navController.navigate(Routes.HOME) {
-                        popUpTo(Routes.HOME) { inclusive = false }
-                        launchSingleTop = true
-                    }
-                },
+                onNavigateHome = { navController.navigateHome() },
                 onNavigateStatement = { navController.navigate(Routes.STATEMENT) },
-                onNavigateSettings = { navController.navigate(Routes.NOTIFICATIONS) },
+                onNavigateSettings = { navController.navigate(Routes.SETTINGS) },
             )
         }
 
@@ -92,6 +92,34 @@ fun AppNavigation(
                 onClose = { navController.popBackStack() }
             )
         }
+
+        composable(Routes.SETTINGS) {
+            SettingsRoute(
+                isDarkTheme = isDarkTheme,
+                onDarkThemeChange = onSetTheme,
+                onOpenProfile = { navController.navigate(Routes.PROFILE) },
+                onOpenNotifications = { navController.navigate(Routes.NOTIFICATIONS) },
+                onAddTransaction = { navController.navigate(Routes.NEW_TRANSACTION) },
+                onNavigateHome = { navController.navigateHome() },
+                onNavigateStatement = { navController.navigate(Routes.STATEMENT) },
+                onNavigateGoals = { navController.navigate(Routes.GOALS) },
+                onBack = { navController.navigateHome() },
+            )
+        }
+
+        composable(Routes.PROFILE) {
+            ProfileRoute(
+                onBack = { navController.popBackStack() },
+                onOpenBanks = { navController.navigate(Routes.BANKS) },
+                onOpenNotifications = { navController.navigate(Routes.NOTIFICATIONS) },
+            )
+        }
     }
 }
 
+private fun NavHostController.navigateHome() {
+    navigate(Routes.HOME) {
+        popUpTo(Routes.HOME) { inclusive = false }
+        launchSingleTop = true
+    }
+}

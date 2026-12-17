@@ -4,11 +4,15 @@ import com.example.finup.data.repository.BankRepositoryImpl
 import com.example.finup.data.repository.CategoryRepositoryImpl
 import com.example.finup.data.repository.GoalRepositoryImpl
 import com.example.finup.data.repository.NotificationRepositoryImpl
+import com.example.finup.data.repository.ProfileRepositoryImpl
+import com.example.finup.data.repository.SettingsRepositoryImpl
 import com.example.finup.data.repository.TransactionRepositoryImpl
 import com.example.finup.domain.repository.BankRepository
 import com.example.finup.domain.repository.CategoryRepository
 import com.example.finup.domain.repository.GoalRepository
 import com.example.finup.domain.repository.NotificationRepository
+import com.example.finup.domain.repository.ProfileRepository
+import com.example.finup.domain.repository.SettingsRepository
 import com.example.finup.domain.repository.TransactionRepository
 import dagger.Binds
 import dagger.Module
@@ -49,4 +53,16 @@ abstract class RepositoryModule {
     abstract fun bindGoalRepository(
         implementation: GoalRepositoryImpl
     ): GoalRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindSettingsRepository(
+        implementation: SettingsRepositoryImpl
+    ): SettingsRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindProfileRepository(
+        implementation: ProfileRepositoryImpl
+    ): ProfileRepository
 }
