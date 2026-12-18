@@ -4,10 +4,13 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.example.finup.data.local.entity.AppSettingsEntity
 import com.example.finup.data.local.entity.CategoryEntity
 import com.example.finup.data.local.entity.GoalEntity
 import com.example.finup.data.local.entity.NotificationEntity
 import com.example.finup.data.local.entity.TransactionEntity
+import com.example.finup.data.local.entity.UserAccountEntity
+import com.example.finup.data.local.entity.UserProfileEntity
 
 @Database(
     entities = [
@@ -15,8 +18,11 @@ import com.example.finup.data.local.entity.TransactionEntity
         TransactionEntity::class,
         CategoryEntity::class,
         GoalEntity::class,
+        AppSettingsEntity::class,
+        UserProfileEntity::class,
+        UserAccountEntity::class,
     ],
-    version = 4,
+    version = 6,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -25,6 +31,9 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun transactionDao(): TransactionDao
     abstract fun categoryDao(): CategoryDao
     abstract fun goalDao(): GoalDao
+    abstract fun settingsDao(): SettingsDao
+    abstract fun profileDao(): ProfileDao
+    abstract fun authDao(): AuthDao
 
     companion object {
         const val NAME = "finup.db"
@@ -68,6 +77,52 @@ abstract class AppDatabase : RoomDatabase() {
                     """.trimIndent()
                 )
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_goals_created_at ON goals(created_at)")
+            }
+        }
+
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS app_settings (
+                        id INTEGER NOT NULL,
+                        darkTheme INTEGER,
+                        goalReminders INTEGER NOT NULL,
+                        weeklySummary INTEGER NOT NULL,
+                        biometricLock INTEGER NOT NULL,
+                        PRIMARY KEY(id)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS user_profile (
+                        id INTEGER NOT NULL,
+                        name TEXT NOT NULL,
+                        email TEXT NOT NULL,
+                        phone TEXT NOT NULL,
+                        PRIMARY KEY(id)
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS user_account (
+                        id INTEGER NOT NULL,
+                        name TEXT NOT NULL,
+                        username TEXT NOT NULL,
+                        email TEXT NOT NULL,
+                        passwordHash TEXT NOT NULL,
+                        passwordSalt TEXT NOT NULL,
+                        PRIMARY KEY(id)
+                    )
+                    """.trimIndent()
+                )
             }
         }
     }
