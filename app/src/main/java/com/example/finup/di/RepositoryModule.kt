@@ -1,12 +1,14 @@
 package com.example.finup.di
 
 import com.example.finup.data.repository.BankRepositoryImpl
+import com.example.finup.data.repository.AuthRepositoryImpl
 import com.example.finup.data.repository.CategoryRepositoryImpl
 import com.example.finup.data.repository.GoalRepositoryImpl
 import com.example.finup.data.repository.NotificationRepositoryImpl
 import com.example.finup.data.repository.ProfileRepositoryImpl
 import com.example.finup.data.repository.SettingsRepositoryImpl
 import com.example.finup.data.repository.TransactionRepositoryImpl
+import com.example.finup.domain.repository.AuthRepository
 import com.example.finup.domain.repository.BankRepository
 import com.example.finup.domain.repository.CategoryRepository
 import com.example.finup.domain.repository.GoalRepository
@@ -65,4 +67,10 @@ abstract class RepositoryModule {
     abstract fun bindProfileRepository(
         implementation: ProfileRepositoryImpl
     ): ProfileRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAuthRepository(
+        implementation: AuthRepositoryImpl
+    ): AuthRepository
 }

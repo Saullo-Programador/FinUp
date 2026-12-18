@@ -7,6 +7,9 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.finup.presentation.auth.ForgotPasswordRoute
+import com.example.finup.presentation.auth.SignInRoute
+import com.example.finup.presentation.auth.SignUpRoute
 import com.example.finup.presentation.banks.BanksScreen
 import com.example.finup.presentation.goals.GoalsRoute
 import com.example.finup.presentation.goals.NewGoalRoute
@@ -15,9 +18,14 @@ import com.example.finup.presentation.newtransaction.NewTransactionRoute
 import com.example.finup.presentation.notifications.NotificationsScreen
 import com.example.finup.presentation.profile.ProfileRoute
 import com.example.finup.presentation.settings.SettingsRoute
+import com.example.finup.presentation.splash.SplashRoute
 import com.example.finup.presentation.statement.StatementScreen
 
 object Routes {
+    const val SPLASH = "splash"
+    const val SIGN_IN = "sign_in"
+    const val SIGN_UP = "sign_up"
+    const val FORGOT_PASSWORD = "forgot_password"
     const val HOME = "home"
     const val NEW_TRANSACTION = "new_transaction"
     const val NOTIFICATIONS = "notifications"
@@ -39,8 +47,41 @@ fun AppNavigation(
 ) {
     NavHost(
         navController = navController,
-        startDestination = Routes.HOME
+        startDestination = Routes.SPLASH
     ) {
+        composable(Routes.SPLASH) {
+            SplashRoute(
+                onGoHome = { navController.navigateAndClear(Routes.HOME) },
+                onGoSignIn = { navController.navigateAndClear(Routes.SIGN_IN) },
+                onGoSignUp = { navController.navigateAndClear(Routes.SIGN_UP) },
+            )
+        }
+
+        composable(Routes.SIGN_IN) {
+            SignInRoute(
+                onSignedIn = { navController.navigateAndClear(Routes.HOME) },
+                onGoSignUp = { navController.navigate(Routes.SIGN_UP) },
+                onForgotPassword = { navController.navigate(Routes.FORGOT_PASSWORD) },
+            )
+        }
+
+        composable(Routes.SIGN_UP) {
+            SignUpRoute(
+                onSignedUp = { navController.navigateAndClear(Routes.HOME) },
+                onGoSignIn = {
+                    navController.popBackStack(Routes.SIGN_IN, inclusive = false)
+                        .also { popped -> if (!popped) navController.navigate(Routes.SIGN_IN) }
+                },
+            )
+        }
+
+        composable(Routes.FORGOT_PASSWORD) {
+            ForgotPasswordRoute(
+                onRecovered = { navController.navigateAndClear(Routes.HOME) },
+                onBack = { navController.popBackStack() },
+            )
+        }
+
         composable(Routes.HOME) {
             HomeRoute(
                 isDarkTheme = isDarkTheme,
@@ -104,6 +145,7 @@ fun AppNavigation(
                 onNavigateStatement = { navController.navigate(Routes.STATEMENT) },
                 onNavigateGoals = { navController.navigate(Routes.GOALS) },
                 onBack = { navController.navigateHome() },
+                onLogout = { navController.navigateAndClear(Routes.SIGN_IN) },
             )
         }
 
@@ -120,6 +162,13 @@ fun AppNavigation(
 private fun NavHostController.navigateHome() {
     navigate(Routes.HOME) {
         popUpTo(Routes.HOME) { inclusive = false }
+        launchSingleTop = true
+    }
+}
+
+private fun NavHostController.navigateAndClear(route: String) {
+    navigate(route) {
+        popUpTo(graph.id) { inclusive = true }
         launchSingleTop = true
     }
 }

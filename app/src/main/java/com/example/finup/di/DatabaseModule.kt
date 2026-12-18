@@ -3,6 +3,7 @@ package com.example.finup.di
 import android.content.Context
 import androidx.room.Room
 import com.example.finup.data.local.database.AppDatabase
+import com.example.finup.data.local.database.AuthDao
 import com.example.finup.data.local.database.CategoryDao
 import com.example.finup.data.local.database.GoalDao
 import com.example.finup.data.local.database.NotificationDao
@@ -33,6 +34,7 @@ object DatabaseModule {
             AppDatabase.MIGRATION_2_3,
             AppDatabase.MIGRATION_3_4,
             AppDatabase.MIGRATION_4_5,
+            AppDatabase.MIGRATION_5_6,
         )
         .fallbackToDestructiveMigration(dropAllTables = true)
         .build()
@@ -60,4 +62,8 @@ object DatabaseModule {
     @Provides
     fun provideProfileDao(database: AppDatabase): ProfileDao =
         database.profileDao()
+
+    @Provides
+    fun provideAuthDao(database: AppDatabase): AuthDao =
+        database.authDao()
 }

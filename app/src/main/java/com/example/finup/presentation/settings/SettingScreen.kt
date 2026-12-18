@@ -14,6 +14,7 @@ import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -48,6 +49,7 @@ data class SettingsActions(
     val onNavigateStatement: () -> Unit = {},
     val onNavigateGoals: () -> Unit = {},
     val onBack: () -> Unit = {},
+    val onLogout: () -> Unit = {},
 )
 
 @Composable
@@ -61,6 +63,7 @@ fun SettingsRoute(
     onNavigateStatement: () -> Unit,
     onNavigateGoals: () -> Unit,
     onBack: () -> Unit,
+    onLogout: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -83,6 +86,7 @@ fun SettingsRoute(
             onNavigateStatement = onNavigateStatement,
             onNavigateGoals = onNavigateGoals,
             onBack = onBack,
+            onLogout = { viewModel.logout(onLogout) },
         ),
     )
 }
@@ -185,16 +189,25 @@ fun SettingsScreen(
             FinUpListSection("Segurança") {
                 FinUpListRow(
                     icon = Icons.Outlined.Fingerprint,
-                    title = "Bloqueio biométrico",
-                    subtitle = "Proteja o acesso ao app",
+                    title = "Login por biometria",
+                    subtitle = "Use digital/biometria para entrar no app",
                     onClick = { actions.onBiometricChange(!settings.biometricLock) },
                     trailing = { FinUpVisualSwitch(settings.biometricLock) },
                 )
                 FinUpListRow(
                     icon = Icons.Outlined.Lock,
-                    title = "Alterar senha",
+                    title = "Senha da conta",
+                    subtitle = "Recupere pela tela de login (offline)",
                     onClick = {},
-                    trailing = { FinUpValueTrailing("Em breve") },
+                    trailing = { FinUpValueTrailing("Local") },
+                )
+                FinUpListRow(
+                    icon = Icons.AutoMirrored.Outlined.Logout,
+                    title = "Sair da conta",
+                    onClick = actions.onLogout,
+                    iconTint = colors.expense,
+                    iconContainer = colors.expenseContainer,
+                    titleColor = colors.expense,
                     showDivider = false,
                 )
             }

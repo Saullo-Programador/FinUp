@@ -9,6 +9,7 @@ import com.example.finup.data.local.entity.CategoryEntity
 import com.example.finup.data.local.entity.GoalEntity
 import com.example.finup.data.local.entity.NotificationEntity
 import com.example.finup.data.local.entity.TransactionEntity
+import com.example.finup.data.local.entity.UserAccountEntity
 import com.example.finup.data.local.entity.UserProfileEntity
 
 @Database(
@@ -19,8 +20,9 @@ import com.example.finup.data.local.entity.UserProfileEntity
         GoalEntity::class,
         AppSettingsEntity::class,
         UserProfileEntity::class,
+        UserAccountEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -31,6 +33,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun goalDao(): GoalDao
     abstract fun settingsDao(): SettingsDao
     abstract fun profileDao(): ProfileDao
+    abstract fun authDao(): AuthDao
 
     companion object {
         const val NAME = "finup.db"
@@ -98,6 +101,24 @@ abstract class AppDatabase : RoomDatabase() {
                         name TEXT NOT NULL,
                         email TEXT NOT NULL,
                         phone TEXT NOT NULL,
+                        PRIMARY KEY(id)
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS user_account (
+                        id INTEGER NOT NULL,
+                        name TEXT NOT NULL,
+                        username TEXT NOT NULL,
+                        email TEXT NOT NULL,
+                        passwordHash TEXT NOT NULL,
+                        passwordSalt TEXT NOT NULL,
                         PRIMARY KEY(id)
                     )
                     """.trimIndent()
