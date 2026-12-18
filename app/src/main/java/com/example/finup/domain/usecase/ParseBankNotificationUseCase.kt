@@ -108,7 +108,12 @@ class ParseBankNotificationUseCase @Inject constructor() {
         val candidates = MERCHANT_PATTERNS.mapNotNull { pattern ->
             pattern.find(originalText)?.groupValues?.getOrNull(1)?.cleanMerchant()
         }
-        val merchant = candidates.firstOrNull { it.isNotBlank() && !isGenericMerchant(normalize(it)) }
+        val merchant = candidates.firstOrNull { candidate ->
+            val candidateNorm = normalize(candidate)
+            candidate.isNotBlank() &&
+                !isGenericMerchant(candidateNorm) &&
+                !hasAmountArtifact(candidateNorm)
+        }
         if (!merchant.isNullOrBlank()) return merchant
 
         // Fallback: usa o título quando ele não for só o nome do banco/gênero.
@@ -158,6 +163,10 @@ class ParseBankNotificationUseCase @Inject constructor() {
     }
 
     private fun isAmbiguous(normalized: String): Boolean {
+        // "Estamos processando..." não é uma transação concluída, mesmo contendo
+        // palavras como "pagamento" e "fatura".
+        if (PROCESSING_PATTERNS.any { it.containsMatchIn(normalized) }) return true
+
         val hasTransactionSignal = (INCOME_PATTERNS + EXPENSE_PATTERNS).any { it.containsMatchIn(normalized) }
         if (hasTransactionSignal) return false
         return AMBIGUOUS_PATTERNS.any { it.containsMatchIn(normalized) }
@@ -165,6 +174,13 @@ class ParseBankNotificationUseCase @Inject constructor() {
 
     private fun isGenericMerchant(normalized: String): Boolean =
         normalized.isBlank() || GENERIC_MERCHANT_TERMS.any { normalized == it || normalized.startsWith("$it ") }
+
+    /** Evita que trechos como "no valor de R$ 90,00" virem o nome do estabelecimento. */
+    private fun hasAmountArtifact(normalized: String): Boolean =
+        normalized == "r" ||
+            normalized.contains("r$") ||
+            normalized.contains("valor de r") ||
+            normalized.endsWith(" de r")
 
     private fun String.cleanMerchant(): String =
         trim()
@@ -213,6 +229,10 @@ class ParseBankNotificationUseCase @Inject constructor() {
             Regex("""\b(saque|sacou)\b"""),
             Regex("""\b(cobranca|cobrado)\b"""),
             Regex("""\b(assinatura)\b""")
+        )
+
+        val PROCESSING_PATTERNS = listOf(
+            Regex("""\b(estamos processando|em processamento|processando o valor|te avisamos|avisaremos)\b""")
         )
 
         val AMBIGUOUS_PATTERNS = listOf(

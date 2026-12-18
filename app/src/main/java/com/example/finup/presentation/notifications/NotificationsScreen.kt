@@ -58,6 +58,9 @@ fun NotificationsScreen(
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         hasNotificationAccess =
             NotificationPermissionHelper.isNotificationAccessGranted(context)
+        if (hasNotificationAccess) {
+            NotificationPermissionHelper.requestListenerRebind(context)
+        }
     }
 
     Scaffold(
@@ -111,6 +114,15 @@ fun NotificationsScreen(
                 ) {
                     Text("Habilitar acesso às notificações")
                 }
+            }
+
+            TextButton(
+                onClick = { NotificationPermissionHelper.openAutostartSettings(context) },
+                colors = ButtonDefaults.textButtonColors(
+                    contentColor = MaterialTheme.colorScheme.primary
+                )
+            ) {
+                Text("Xiaomi: ativar inicialização automática")
             }
 
             Spacer(modifier = Modifier.height(16.dp))

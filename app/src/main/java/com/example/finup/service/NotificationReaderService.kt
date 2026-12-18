@@ -55,7 +55,11 @@ class NotificationReaderService : NotificationListenerService() {
 
     override fun onListenerConnected() {
         super.onListenerConnected()
-        Log.d(TAG, "Serviço de notificações conectado")
+        Log.d(
+            TAG,
+            "Serviço de notificações conectado; ativas=${activeNotifications?.size ?: 0}; " +
+                "habilitadas=$enabledBankPackages"
+        )
 
         observeSelectedBanks()
 
@@ -68,6 +72,11 @@ class NotificationReaderService : NotificationListenerService() {
         activeNotifications?.forEach(::processNotification)
     }
 
+    override fun onListenerDisconnected() {
+        Log.w(TAG, "Serviço de notificações desconectado")
+        super.onListenerDisconnected()
+    }
+
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         super.onNotificationPosted(sbn)
         processNotification(sbn)
@@ -75,6 +84,7 @@ class NotificationReaderService : NotificationListenerService() {
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
         super.onNotificationRemoved(sbn)
+        Log.d(TAG, "REMOVIDA pkg=${sbn.packageName} key=${sbn.key}")
 
         serviceScope.launch {
             runCatching { removeNotificationUseCase(sbn.key) }
@@ -100,19 +110,40 @@ class NotificationReaderService : NotificationListenerService() {
 
     private fun processNotification(sbn: StatusBarNotification) {
         try {
-            if (!shouldConsider(sbn)) return
-
+            val rawNotification = sbn.notification
             val appLabel = resolveAppLabel(sbn.packageName)
+            val title = notificationTitle(rawNotification)
+            val content = notificationContent(rawNotification)
+
+            // Log de diagnóstico: TODA notificação recebida, antes de qualquer filtro.
+            Log.d(
+                TAG,
+                "POST pkg=${sbn.packageName} label=$appLabel key=${sbn.key} " +
+                    "flags=${rawNotification?.flags} title=$title content=$content"
+            )
+
+            if (!shouldConsider(sbn)) {
+                Log.d(TAG, "DESCARTADA cedo: pkg=${sbn.packageName} key=${sbn.key}")
+                return
+            }
+
             val bank = filterNotificationsUseCase(
                 packageName = sbn.packageName,
                 appLabel = appLabel,
                 enabledBankPackages = enabledBankPackages
-            ) ?: return
+            ) ?: run {
+                Log.d(
+                    TAG,
+                    "DESCARTADA filtro: pkg=${sbn.packageName} label=$appLabel " +
+                        "habilitadas=$enabledBankPackages"
+                )
+                return
+            }
 
-            val title = notificationTitle(sbn.notification)
-            val content = notificationContent(sbn.notification)
-
-            if (title.isBlank() && content.isBlank()) return
+            if (title.isBlank() && content.isBlank()) {
+                Log.d(TAG, "DESCARTADA vazia: pkg=${sbn.packageName} key=${sbn.key}")
+                return
+            }
 
             val notification = AppNotification(
                 id = sbn.key,
@@ -123,10 +154,16 @@ class NotificationReaderService : NotificationListenerService() {
                 timestamp = sbn.postTime
             )
 
+            Log.d(TAG, "ACEITA banco=${bank.name} pkg=${sbn.packageName} title=$title content=$content")
+
             serviceScope.launch {
                 runCatching { saveNotificationUseCase(notification) }
-                    .onSuccess {
-                        Log.d(TAG, "${bank.name}: $title | $content")
+                    .onSuccess { transaction ->
+                        Log.d(
+                            TAG,
+                            "SALVA banco=${bank.name} title=$title content=$content " +
+                                "transacao=${transaction?.toString() ?: "null"}"
+                        )
                     }
                     .onFailure {
                         Log.e(TAG, "Falha ao salvar notificação", it)
