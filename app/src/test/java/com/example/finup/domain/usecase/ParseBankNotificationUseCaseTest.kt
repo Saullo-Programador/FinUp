@@ -66,10 +66,44 @@ class ParseBankNotificationUseCaseTest {
         assertNull(tx)
     }
 
-    private fun notification(title: String, content: String) = AppNotification(
+    @Test
+    fun `extrai pagamento de fatura do Inter como saida`() {
+        val tx = parser(
+            notification(
+                title = "Pagamento de fatura",
+                content = "Saullo, a fatura do seu cartão Inter no valor de R$ 90,00 foi paga em débito automático.",
+                bankName = "Inter"
+            )
+        )
+
+        requireNotNull(tx)
+        assertEquals(TransactionType.EXPENSE, tx.type)
+        assertEquals(9000L, tx.amountCents)
+        assertEquals("Inter", tx.merchant)
+        assertTrue(tx.description.contains("fatura", ignoreCase = true))
+    }
+
+    @Test
+    fun `ignora notificacao de fatura em processamento`() {
+        val tx = parser(
+            notification(
+                title = "Pagamento da fatura",
+                content = "Estamos processando o valor de R$ 90,00. A gente te avisa assim que concluirmos essa operação.",
+                bankName = "Inter"
+            )
+        )
+
+        assertNull(tx)
+    }
+
+    private fun notification(
+        title: String,
+        content: String,
+        bankName: String = "Nubank"
+    ) = AppNotification(
         id = "1",
         packageName = "com.nu.production",
-        bankName = "Nubank",
+        bankName = bankName,
         title = title,
         content = content,
         timestamp = 1_700_000_000_000L

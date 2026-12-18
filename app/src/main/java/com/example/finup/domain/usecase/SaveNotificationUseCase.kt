@@ -1,6 +1,7 @@
 package com.example.finup.domain.usecase
 
 import com.example.finup.domain.model.AppNotification
+import com.example.finup.domain.model.FinancialTransaction
 import com.example.finup.domain.repository.NotificationRepository
 import com.example.finup.domain.repository.TransactionRepository
 import javax.inject.Inject
@@ -15,10 +16,11 @@ class SaveNotificationUseCase @Inject constructor(
     private val parseBankNotificationUseCase: ParseBankNotificationUseCase
 ) {
 
-    suspend operator fun invoke(notification: AppNotification) {
+    suspend operator fun invoke(notification: AppNotification): FinancialTransaction? {
         notificationRepository.save(notification)
 
-        parseBankNotificationUseCase(notification)?.let { transaction ->
+        val transaction = parseBankNotificationUseCase(notification)
+        if (transaction != null) {
             transactionRepository.upsert(transaction)
         }
 
@@ -26,6 +28,7 @@ class SaveNotificationUseCase @Inject constructor(
             cutoffTimestamp = notification.timestamp - RETENTION_MILLIS,
             maxItems = MAX_STORED_NOTIFICATIONS
         )
+        return transaction
     }
 
     companion object {
