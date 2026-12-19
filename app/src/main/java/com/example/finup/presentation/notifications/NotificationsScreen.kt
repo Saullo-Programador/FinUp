@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -36,18 +37,34 @@ import com.example.finup.presentation.components.ButtonComponent
 import com.example.finup.presentation.components.FinUpCard
 import com.example.finup.presentation.components.SecondaryButtonComponent
 import com.example.finup.presentation.components.TextLinkButton
+import com.example.finup.presentation.theme.FinUpTheme
 import com.example.finup.util.NotificationPermissionHelper
 import com.example.finup.util.formatTimestamp
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotificationsScreen(
     onOpenBanks: () -> Unit,
     onOpenStatement: () -> Unit,
     viewModel: NotificationsViewModel = hiltViewModel()
 ) {
-    val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    NotificationsScreen(
+        uiState = uiState,
+        onClearHistory = viewModel::clearHistory,
+        onOpenBanks = onOpenBanks,
+        onOpenStatement = onOpenStatement
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun NotificationsScreen(
+    uiState: NotificationsUiState,
+    onClearHistory: () -> Unit,
+    onOpenBanks: () -> Unit,
+    onOpenStatement: () -> Unit,
+) {
+    val context = LocalContext.current
 
     var hasNotificationAccess by remember {
         mutableStateOf(NotificationPermissionHelper.isNotificationAccessGranted(context))
@@ -158,7 +175,7 @@ fun NotificationsScreen(
 
                     SecondaryButtonComponent(
                         text = "Limpar histórico",
-                        onClick = viewModel::clearHistory,
+                        onClick = onClearHistory,
                     )
                 }
             }
@@ -200,5 +217,64 @@ private fun NotificationCard(notification: AppNotification) {
                 color = MaterialTheme.colorScheme.outline
             )
         }
+    }
+}
+
+private val sampleNotifications = listOf(
+    AppNotification(
+        id = "1",
+        packageName = "com.nu.production",
+        bankName = "Nubank",
+        title = "Compra aprovada",
+        content = "Compra de R$ 45,90 no Supermercado Silva",
+        timestamp = System.currentTimeMillis() - 3600000
+    ),
+    AppNotification(
+        id = "2",
+        packageName = "br.com.inter.app",
+        bankName = "Banco Inter",
+        title = "Pix recebido",
+        content = "Você recebeu um Pix de R$ 150,00 de João Santos",
+        timestamp = System.currentTimeMillis() - 7200000
+    ),
+    AppNotification(
+        id = "3",
+        packageName = "com.itau",
+        bankName = "Itaú",
+        title = "Transferência realizada",
+        content = "Transferência de R$ 200,00 realizada com sucesso",
+        timestamp = System.currentTimeMillis() - 86400000
+    )
+)
+
+@Preview(name = "Claro", widthDp = 360, heightDp = 800)
+@Composable
+private fun NotificationsScreenLightPreview() {
+    FinUpTheme(darkTheme = false) {
+        NotificationsScreen(
+            uiState = NotificationsUiState(
+                notifications = sampleNotifications,
+                isLoading = false
+            ),
+            onClearHistory = {},
+            onOpenBanks = {},
+            onOpenStatement = {}
+        )
+    }
+}
+
+@Preview(name = "Escuro", widthDp = 360, heightDp = 800)
+@Composable
+private fun NotificationsScreenDarkPreview() {
+    FinUpTheme(darkTheme = true) {
+        NotificationsScreen(
+            uiState = NotificationsUiState(
+                notifications = sampleNotifications,
+                isLoading = false
+            ),
+            onClearHistory = {},
+            onOpenBanks = {},
+            onOpenStatement = {}
+        )
     }
 }

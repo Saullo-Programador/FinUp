@@ -73,6 +73,7 @@ data class NewTransactionActions(
 @Composable
 fun NewTransactionRoute(
     onClose: () -> Unit,
+    transactionId: String? = null,
     viewModel: NewTransactionViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -81,6 +82,9 @@ fun NewTransactionRoute(
         onClose()
     }
 
+    LaunchedEffect(transactionId) {
+        if (!transactionId.isNullOrBlank()) viewModel.loadTransaction(transactionId)
+    }
     BackHandler(onBack = close)
     LaunchedEffect(state.isSaved) {
         if (state.isSaved) close()
@@ -134,8 +138,12 @@ fun NewTransactionScreen(
         ) {
             HeaderComponents(
                 onBack = actions.onBack,
-                title = "Nova transação",
-                subtitle = "Registre uma entrada ou saída."
+                title = if (state.isEdit) "Editar transação" else "Nova transação",
+                subtitle = if (state.isEdit) {
+                    "Altere os dados da transação selecionada."
+                } else {
+                    "Registre uma entrada ou saída."
+                }
             )
             TypeSelector(selected = state.type, onSelect = actions.onTypeChange)
             AmountCard(
@@ -146,7 +154,7 @@ fun NewTransactionScreen(
             DetailsSection(state = state, actions = actions)
             PaymentSection(state = state, actions = actions)
             ButtonComponent(
-                text = "Salvar transação",
+                text = if (state.isEdit) "Salvar alterações" else "Salvar transação",
                 onClick = actions.onSave,
                 enabled = !state.isSaving,
                 icon = Icons.Outlined.Check,

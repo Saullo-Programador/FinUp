@@ -54,6 +54,10 @@ class AuthSessionDataStore @Inject constructor(
         }
     }
 
+    suspend fun clearAll() {
+        context.authSessionDataStore.edit { it.clear() }
+    }
+
     private companion object {
         val IS_LOGGED_IN = booleanPreferencesKey("is_logged_in")
         val LAST_USERNAME = stringPreferencesKey("last_username")

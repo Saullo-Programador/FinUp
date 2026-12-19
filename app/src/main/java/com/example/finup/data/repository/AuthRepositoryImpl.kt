@@ -31,6 +31,11 @@ class AuthRepositoryImpl @Inject constructor(
 
     override suspend fun getAccount(): UserAccount? = authDao.get()?.toDomain()
 
+    override suspend fun verifyPassword(password: String): Boolean {
+        val account = authDao.get() ?: return false
+        return PasswordHasher.verify(password, account.passwordSalt, account.passwordHash)
+    }
+
     override suspend fun register(name: String, username: String, email: String, password: String) {
         val normalizedUsername = username.trim().lowercase()
         val normalizedEmail = email.trim().lowercase()

@@ -1,9 +1,12 @@
 package com.example.finup.presentation.navigation
 
+import android.net.Uri
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -28,6 +31,7 @@ object Routes {
     const val FORGOT_PASSWORD = "forgot_password"
     const val HOME = "home"
     const val NEW_TRANSACTION = "new_transaction"
+    const val EDIT_TRANSACTION = "edit_transaction/{transactionId}"
     const val NOTIFICATIONS = "notifications"
     const val BANKS = "banks"
     const val STATEMENT = "statement"
@@ -36,6 +40,10 @@ object Routes {
     const val SETTINGS = "settings"
     const val PROFILE = "profile"
 }
+
+/** Codifica o id da transação porque ele pode conter caracteres como `|` e `:`. */
+fun editTransactionRoute(transactionId: String): String =
+    Routes.EDIT_TRANSACTION.replace("{transactionId}", Uri.encode(transactionId))
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -99,6 +107,16 @@ fun AppNavigation(
             )
         }
 
+        composable(
+            route = Routes.EDIT_TRANSACTION,
+            arguments = listOf(navArgument("transactionId") { type = NavType.StringType }),
+        ) { backStackEntry ->
+            NewTransactionRoute(
+                onClose = { navController.popBackStack() },
+                transactionId = backStackEntry.arguments?.getString("transactionId").orEmpty(),
+            )
+        }
+
         composable(Routes.NOTIFICATIONS) {
             NotificationsScreen(
                 onOpenBanks = { navController.navigate(Routes.BANKS) },
@@ -114,7 +132,8 @@ fun AppNavigation(
 
         composable(Routes.STATEMENT) {
             StatementScreen(
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onEditTransaction = { id -> navController.navigate(editTransactionRoute(id)) },
             )
         }
 
@@ -146,6 +165,7 @@ fun AppNavigation(
                 onNavigateGoals = { navController.navigate(Routes.GOALS) },
                 onBack = { navController.navigateHome() },
                 onLogout = { navController.navigateAndClear(Routes.SIGN_IN) },
+                onResetData = { navController.navigateAndClear(Routes.SIGN_UP) },
             )
         }
 

@@ -68,6 +68,10 @@ class BankPreferencesDataStore(
         }
     }
 
+    suspend fun clear() {
+        context.bankPreferences.edit { it.clear() }
+    }
+
     private companion object {
         val DISABLED_BANK_PACKAGES = stringSetPreferencesKey("disabled_bank_packages")
         val LEGACY_ENABLED_BANK_PACKAGES = stringSetPreferencesKey("enabled_bank_packages")

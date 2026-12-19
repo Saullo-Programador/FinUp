@@ -4,15 +4,20 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.finup.domain.model.CategoryIconKey
 import com.example.finup.domain.model.CategoryTransaction
+import com.example.finup.domain.model.FinancialTransaction
 import com.example.finup.domain.model.NewTransaction
 import com.example.finup.domain.model.PaymentMethod
 import com.example.finup.domain.model.TransactionType
 import com.example.finup.domain.model.defaultCategories
+import com.example.finup.domain.usecase.GetTransactionByIdUseCase
 import com.example.finup.domain.usecase.ObserveCategoriesUseCase
 import com.example.finup.domain.usecase.SaveCategoryUseCase
 import com.example.finup.domain.usecase.SaveManualTransactionUseCase
+import com.example.finup.domain.usecase.UpdateTransactionUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,12 +33,16 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 @HiltViewModel
 class NewTransactionViewModel @Inject constructor(
     private val saveManualTransactionUseCase: SaveManualTransactionUseCase,
+    private val updateTransactionUseCase: UpdateTransactionUseCase,
+    private val getTransactionByIdUseCase: GetTransactionByIdUseCase,
     observeCategoriesUseCase: ObserveCategoriesUseCase,
     private val saveCategoryUseCase: SaveCategoryUseCase,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(NewTransactionUiState())
     val uiState = _uiState.asStateFlow()
+
+    private var editingTransaction: FinancialTransaction? = null
 
     init {
         viewModelScope.launch {
@@ -44,6 +53,58 @@ class NewTransactionViewModel @Inject constructor(
                 .collect { categories ->
                     _uiState.update { it.copy(savedCategories = categories) }
                 }
+        }
+    }
+
+    /** Carrega uma transação existente para edição. */
+    fun loadTransaction(id: String) {
+        if (editingTransaction?.id == id) return
+        viewModelScope.launch {
+            val transaction = getTransactionByIdUseCase(id) ?: return@launch
+            editingTransaction = transaction
+            val savedCategories = _uiState.value.savedCategories
+            val allCategories = defaultCategories + savedCategories
+
+            val categoryName = transaction.description
+                .split(" · ")
+                .firstOrNull()
+                ?.takeIf { it.isNotBlank() }
+            val category = allCategories.firstOrNull {
+                it.name.equals(categoryName, ignoreCase = true) && it.type == transaction.type
+            } ?: allCategories.firstOrNull { it.type == transaction.type }
+
+            val details = transaction.description
+            val paymentMethod = when {
+                details.contains("Crédito", ignoreCase = true) -> PaymentMethod.CREDIT
+                details.contains("Débito", ignoreCase = true) -> PaymentMethod.DEBIT
+                details.contains("Dinheiro", ignoreCase = true) -> PaymentMethod.CASH
+                else -> PaymentMethod.PIX
+            }
+            val installments = Regex("(\\d+)x", RegexOption.IGNORE_CASE)
+                .find(details)
+                ?.groupValues
+                ?.get(1)
+                ?.toIntOrNull()
+                ?.coerceAtLeast(1)
+                ?: 1
+            val account = _uiState.value.accounts
+                .firstOrNull { it.equals(transaction.bankName, ignoreCase = true) }
+                ?: _uiState.value.accounts.first()
+
+            _uiState.value = NewTransactionUiState(
+                isEdit = true,
+                type = transaction.type,
+                amountCents = transaction.amountCents,
+                description = transaction.merchant.ifBlank { transaction.description },
+                date = Instant.ofEpochMilli(transaction.timestamp)
+                    .atZone(ZoneId.systemDefault())
+                    .toLocalDate(),
+                category = category,
+                paymentMethod = paymentMethod,
+                installments = installments,
+                account = account,
+                savedCategories = savedCategories,
+            )
         }
     }
 
@@ -188,22 +249,27 @@ class NewTransactionViewModel @Inject constructor(
             return
         }
 
+        val changes = NewTransaction(
+            type = state.type,
+            amountCents = state.amountCents,
+            description = state.description.trim(),
+            date = state.date,
+            category = state.category!!.name,
+            paymentMethod = state.paymentMethod,
+            installments = state.installments,
+            account = state.account!!,
+            notes = state.notes.trim(),
+        )
+
         _uiState.update { it.copy(isSaving = true) }
         viewModelScope.launch {
             runCatching {
-                saveManualTransactionUseCase(
-                    NewTransaction(
-                        type = state.type,
-                        amountCents = state.amountCents,
-                        description = state.description.trim(),
-                        date = state.date,
-                        category = state.category!!.name,
-                        paymentMethod = state.paymentMethod,
-                        installments = state.installments,
-                        account = state.account!!,
-                        notes = state.notes.trim(),
-                    ),
-                )
+                val original = editingTransaction
+                if (original != null) {
+                    updateTransactionUseCase(original, changes)
+                } else {
+                    saveManualTransactionUseCase(changes)
+                }
             }.onSuccess {
                 _uiState.update { it.copy(isSaving = false, isSaved = true) }
             }.onFailure {
@@ -213,6 +279,7 @@ class NewTransactionViewModel @Inject constructor(
     }
 
     fun reset() {
+        editingTransaction = null
         _uiState.value = NewTransactionUiState()
     }
 }
