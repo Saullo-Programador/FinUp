@@ -38,11 +38,10 @@ fun TransactionItem(
 ) {
     val isIncome = transaction.type == TransactionType.INCOME
 
-    Card(
+    FinUpCard(
         modifier = modifier
             .fillMaxWidth()
             .clickable { onClick() },
-        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         )

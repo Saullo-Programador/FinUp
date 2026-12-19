@@ -10,16 +10,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -29,7 +25,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.finup.domain.model.FinancialTransaction
 import com.example.finup.domain.model.TransactionType
+import com.example.finup.presentation.components.FinUpCard
 import com.example.finup.presentation.components.FinanceEmptyState
+import com.example.finup.presentation.components.TextLinkButton
 import com.example.finup.presentation.components.TransactionItem
 import com.example.finup.presentation.core.TransactionUiModel
 import com.example.finup.util.formatTimestamp
@@ -55,14 +53,7 @@ fun StatementScreen(
                     navigationIconContentColor = MaterialTheme.colorScheme.primary
                 ),
                 navigationIcon = {
-                    TextButton(
-                        onClick = onBack,
-                        colors = ButtonDefaults.textButtonColors(
-                            contentColor = MaterialTheme.colorScheme.primary
-                        )
-                    ) {
-                        Text("Voltar")
-                    }
+                    TextLinkButton(text = "Voltar", onClick = onBack)
                 }
             )
         }
@@ -108,11 +99,11 @@ private fun SummaryCard(
     expenseCents: Long,
     balanceCents: Long
 ) {
-    Card(
+    FinUpCard(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
+        colors = androidx.compose.material3.CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        )
+        ),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(

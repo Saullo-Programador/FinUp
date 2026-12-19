@@ -23,7 +23,9 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,6 +37,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.finup.presentation.theme.FinUpTheme
+import com.example.finup.presentation.theme.FinUpThemeExtras
 
 /**
  * Componente de Botão reutilizável com suporte a ícones (à esquerda e/ou à direita),
@@ -60,13 +63,15 @@ fun ButtonComponent(
     iconSize: Dp = 20.dp,
     iconContentDescription: String? = null,
     border: BorderStroke? = null,
-    shape: Shape = RoundedCornerShape(12.dp)
+    shape: Shape = RoundedCornerShape(12.dp),
+    height: Dp = 56.dp,
+    fillWidth: Boolean = true
 ) {
     Button(
         onClick = onClick,
         modifier = modifier
-            .fillMaxWidth()
-            .height(56.dp),
+            .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier)
+            .height(height),
         enabled = enabled && !loading, // Desabilita se estiver carregando
         shape = shape,
         colors = colors,
@@ -118,6 +123,72 @@ fun ButtonComponent(
                     )
                 }
             }
+        }
+    }
+}
+
+/** Botão secundário (contornado) com o mesmo padrão visual do [ButtonComponent]. */
+@Composable
+fun SecondaryButtonComponent(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    textStyle: TextStyle = MaterialTheme.typography.titleSmall,
+    enabled: Boolean = true,
+    colors: ButtonColors = ButtonDefaults.outlinedButtonColors(
+        contentColor = FinUpThemeExtras.colors.textPrimary
+    ),
+    border: BorderStroke? = BorderStroke(1.dp, FinUpThemeExtras.colors.border),
+    shape: Shape = RoundedCornerShape(12.dp),
+    height: Dp = 56.dp,
+    fillWidth: Boolean = true,
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier
+            .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier)
+            .height(height),
+        enabled = enabled,
+        shape = shape,
+        colors = colors,
+        border = border,
+    ) {
+        Text(text, style = textStyle, color = FinUpThemeExtras.colors.textPrimary)
+    }
+}
+
+/** Botão de link/ação secundária, usado em navegação e textos “Esqueci minha senha”. */
+@Composable
+fun TextLinkButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    color: Color = FinUpThemeExtras.colors.brand,
+    textStyle: TextStyle = MaterialTheme.typography.labelLarge,
+    enabled: Boolean = true,
+    leadingIcon: ImageVector? = null,
+    trailingIcon: ImageVector? = null,
+    iconSize: Dp = 16.dp,
+) {
+    TextButton(onClick = onClick, modifier = modifier, enabled = enabled) {
+        if (leadingIcon != null) {
+            Icon(
+                imageVector = leadingIcon,
+                contentDescription = null,
+                tint = color,
+                modifier = Modifier.size(iconSize),
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+        }
+        Text(text, style = textStyle, color = color)
+        if (trailingIcon != null) {
+            Spacer(modifier = Modifier.width(6.dp))
+            Icon(
+                imageVector = trailingIcon,
+                contentDescription = null,
+                tint = color,
+                modifier = Modifier.size(iconSize),
+            )
         }
     }
 }

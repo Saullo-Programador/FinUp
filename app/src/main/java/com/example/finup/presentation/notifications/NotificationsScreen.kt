@@ -11,16 +11,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -38,6 +32,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.finup.domain.model.AppNotification
+import com.example.finup.presentation.components.ButtonComponent
+import com.example.finup.presentation.components.FinUpCard
+import com.example.finup.presentation.components.SecondaryButtonComponent
+import com.example.finup.presentation.components.TextLinkButton
 import com.example.finup.util.NotificationPermissionHelper
 import com.example.finup.util.formatTimestamp
 
@@ -73,22 +71,8 @@ fun NotificationsScreen(
                     actionIconContentColor = MaterialTheme.colorScheme.primary
                 ),
                 actions = {
-                    TextButton(
-                        onClick = onOpenStatement,
-                        colors = ButtonDefaults.textButtonColors(
-                            contentColor = MaterialTheme.colorScheme.primary
-                        )
-                    ) {
-                        Text("Extrato")
-                    }
-                    TextButton(
-                        onClick = onOpenBanks,
-                        colors = ButtonDefaults.textButtonColors(
-                            contentColor = MaterialTheme.colorScheme.primary
-                        )
-                    ) {
-                        Text("Bancos")
-                    }
+                    TextLinkButton(text = "Extrato", onClick = onOpenStatement)
+                    TextLinkButton(text = "Bancos", onClick = onOpenBanks)
                 }
             )
         }
@@ -106,24 +90,18 @@ fun NotificationsScreen(
                     color = MaterialTheme.colorScheme.primary
                 )
             } else {
-                Button(
+                ButtonComponent(
+                    text = "Habilitar acesso às notificações",
                     onClick = {
                         NotificationPermissionHelper.openNotificationAccessSettings(context)
                     },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Habilitar acesso às notificações")
-                }
+                )
             }
 
-            TextButton(
+            TextLinkButton(
+                text = "Xiaomi: ativar inicialização automática",
                 onClick = { NotificationPermissionHelper.openAutostartSettings(context) },
-                colors = ButtonDefaults.textButtonColors(
-                    contentColor = MaterialTheme.colorScheme.primary
-                )
-            ) {
-                Text("Xiaomi: ativar inicialização automática")
-            }
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -178,12 +156,10 @@ fun NotificationsScreen(
 
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    OutlinedButton(
+                    SecondaryButtonComponent(
+                        text = "Limpar histórico",
                         onClick = viewModel::clearHistory,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Limpar histórico")
-                    }
+                    )
                 }
             }
         }
@@ -192,12 +168,7 @@ fun NotificationsScreen(
 
 @Composable
 private fun NotificationCard(notification: AppNotification) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        )
-    ) {
+    FinUpCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = notification.bankName,

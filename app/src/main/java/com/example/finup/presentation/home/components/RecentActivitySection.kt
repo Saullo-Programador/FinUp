@@ -12,13 +12,13 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.finup.domain.model.HomeTransaction
 import com.example.finup.presentation.components.FinUpCard
+import com.example.finup.presentation.components.TextLinkButton
 import com.example.finup.presentation.theme.FinUpThemeExtras
 
 @Composable
@@ -36,15 +36,14 @@ fun RecentActivitySection(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text("Atividade recente", style = MaterialTheme.typography.titleLarge, color = colors.textPrimary)
-            TextButton(onClick = onOpenStatement) {
-                Text("Ver extrato", style = MaterialTheme.typography.labelLarge, color = colors.brand)
-                Icon(
-                    imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
-                    contentDescription = null,
-                    modifier = Modifier.padding(start = 4.dp).size(16.dp),
-                    tint = colors.brand,
-                )
-            }
+            TextLinkButton(
+                text = "Ver extrato",
+                onClick = onOpenStatement,
+                trailingIcon = Icons.AutoMirrored.Outlined.ArrowForward,
+                color = colors.brand,
+                textStyle = MaterialTheme.typography.labelLarge,
+                iconSize = 16.dp,
+            )
         }
 
         FinUpCard(Modifier.fillMaxWidth()) {

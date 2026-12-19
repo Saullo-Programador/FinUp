@@ -12,8 +12,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,8 +29,8 @@ import com.example.finup.presentation.auth.components.AuthErrorText
 import com.example.finup.presentation.auth.components.AuthPasswordField
 import com.example.finup.presentation.auth.components.AuthPrimaryButton
 import com.example.finup.presentation.auth.components.AuthSecondaryButton
-import com.example.finup.presentation.components.FinUpTextField
-import com.example.finup.presentation.components.FormField
+import com.example.finup.presentation.components.FinUpInputField
+import com.example.finup.presentation.components.TextLinkButton
 import com.example.finup.presentation.theme.FinUpTheme
 import com.example.finup.presentation.theme.FinUpThemeExtras
 import com.example.finup.util.BiometricHelper
@@ -112,14 +110,13 @@ fun SignInScreen(
             )
             Spacer(Modifier.height(24.dp))
             AuthCard {
-                FormField(label = "Usuário") {
-                    FinUpTextField(
-                        value = state.username,
-                        onValueChange = onUsernameChange,
-                        placeholder = "Seu usuário",
-                        icon = Icons.Outlined.Person,
-                    )
-                }
+                FinUpInputField(
+                    label = "Usuário",
+                    value = state.username,
+                    onValueChange = onUsernameChange,
+                    placeholder = "Seu usuário",
+                    icon = Icons.Outlined.Person,
+                )
                 AuthPasswordField(
                     label = "Senha",
                     value = state.password,
@@ -136,14 +133,18 @@ fun SignInScreen(
                 if (canUseBiometric && showBiometricHint) {
                     AuthSecondaryButton(text = "Entrar com biometria", onClick = onBiometricClick)
                 }
-                TextButton(onClick = onForgotPassword, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                    Text("Esqueci minha senha", color = colors.brand)
-                }
+                TextLinkButton(
+                    text = "Esqueci minha senha",
+                    onClick = onForgotPassword,
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                )
             }
             Spacer(Modifier.height(12.dp))
-            TextButton(onClick = onGoSignUp) {
-                Text("Não tem conta? Criar conta", color = colors.textSecondary)
-            }
+            TextLinkButton(
+                text = "Não tem conta? Criar conta",
+                onClick = onGoSignUp,
+                color = colors.textSecondary,
+            )
         }
     }
 }
