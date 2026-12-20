@@ -24,6 +24,7 @@ data class NewTransactionUiState(
     val errors: FormErrors = FormErrors(),
     val isSaving: Boolean = false,
     val isSaved: Boolean = false,
+    val isEdit: Boolean = false,
 ) {
     /** Categorias padrão + categorias criadas, filtradas pelo tipo da transação. */
     val availableCategories: List<CategoryTransaction>

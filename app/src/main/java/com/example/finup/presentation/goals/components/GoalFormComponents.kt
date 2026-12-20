@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -21,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.example.finup.domain.model.GoalIcon
+import com.example.finup.presentation.components.ButtonComponent
 import com.example.finup.presentation.theme.FinUpThemeExtras
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -68,14 +67,17 @@ fun PrimaryActionButton(
     enabled: Boolean = true,
 ) {
     val colors = FinUpThemeExtras.colors
-    Button(
+    ButtonComponent(
+        text = text,
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = colors.hero, contentColor = colors.onHero),
-    ) {
-        Icon(icon, null, Modifier.padding(end = 8.dp).size(18.dp))
-        Text(text, style = MaterialTheme.typography.titleSmall)
-    }
+        modifier = modifier,
+        icon = icon,
+        iconSize = 18.dp,
+        textStyle = MaterialTheme.typography.titleSmall,
+        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+            containerColor = colors.hero,
+            contentColor = colors.onHero,
+        ),
+    )
 }

@@ -17,12 +17,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,6 +31,7 @@ import com.example.finup.domain.model.CategoryIconKey
 import com.example.finup.domain.model.CategoryTransaction
 import com.example.finup.domain.model.PaymentMethod
 import com.example.finup.domain.model.TransactionType
+import com.example.finup.presentation.components.ButtonComponent
 import com.example.finup.presentation.components.HeaderComponents
 import com.example.finup.presentation.newtransaction.components.AmountCard
 import com.example.finup.presentation.newtransaction.components.CategoryCreateSheet
@@ -76,6 +73,7 @@ data class NewTransactionActions(
 @Composable
 fun NewTransactionRoute(
     onClose: () -> Unit,
+    transactionId: String? = null,
     viewModel: NewTransactionViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -84,6 +82,9 @@ fun NewTransactionRoute(
         onClose()
     }
 
+    LaunchedEffect(transactionId) {
+        if (!transactionId.isNullOrBlank()) viewModel.loadTransaction(transactionId)
+    }
     BackHandler(onBack = close)
     LaunchedEffect(state.isSaved) {
         if (state.isSaved) close()
@@ -137,8 +138,12 @@ fun NewTransactionScreen(
         ) {
             HeaderComponents(
                 onBack = actions.onBack,
-                title = "Nova transação",
-                subtitle = "Registre uma entrada ou saída."
+                title = if (state.isEdit) "Editar transação" else "Nova transação",
+                subtitle = if (state.isEdit) {
+                    "Altere os dados da transação selecionada."
+                } else {
+                    "Registre uma entrada ou saída."
+                }
             )
             TypeSelector(selected = state.type, onSelect = actions.onTypeChange)
             AmountCard(
@@ -148,21 +153,18 @@ fun NewTransactionScreen(
             )
             DetailsSection(state = state, actions = actions)
             PaymentSection(state = state, actions = actions)
-            Button(
+            ButtonComponent(
+                text = if (state.isEdit) "Salvar alterações" else "Salvar transação",
                 onClick = actions.onSave,
                 enabled = !state.isSaving,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp),
+                icon = Icons.Outlined.Check,
+                height = 52.dp,
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = colors.hero,
                     contentColor = colors.onHero,
                 ),
-            ) {
-                Icon(Icons.Outlined.Check, null, Modifier.padding(end = 8.dp).size(18.dp))
-                Text("Salvar transação", style = MaterialTheme.typography.titleSmall)
-            }
+            )
 
             if (state.isCategorySheetVisible) {
                 CategoryCreateSheet(

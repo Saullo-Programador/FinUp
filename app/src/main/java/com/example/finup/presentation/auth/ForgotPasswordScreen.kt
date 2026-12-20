@@ -13,8 +13,6 @@ import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,8 +28,8 @@ import com.example.finup.presentation.auth.components.AuthCard
 import com.example.finup.presentation.auth.components.AuthErrorText
 import com.example.finup.presentation.auth.components.AuthPasswordField
 import com.example.finup.presentation.auth.components.AuthPrimaryButton
-import com.example.finup.presentation.components.FinUpTextField
-import com.example.finup.presentation.components.FormField
+import com.example.finup.presentation.components.FinUpInputField
+import com.example.finup.presentation.components.TextLinkButton
 import com.example.finup.presentation.theme.FinUpThemeExtras
 
 @Composable
@@ -82,12 +80,8 @@ fun ForgotPasswordScreen(
             )
             Spacer(Modifier.height(24.dp))
             AuthCard {
-                FormField(label = "Usuário") {
-                    FinUpTextField(state.username, onUsernameChange, "Seu usuário", Icons.Outlined.Person)
-                }
-                FormField(label = "E-mail cadastrado") {
-                    FinUpTextField(state.email, onEmailChange, "voce@exemplo.com", Icons.Outlined.Email)
-                }
+                FinUpInputField("Usuário", state.username, onUsernameChange, "Seu usuário", Icons.Outlined.Person)
+                FinUpInputField("E-mail cadastrado", state.email, onEmailChange, "voce@exemplo.com", Icons.Outlined.Email)
                 AuthPasswordField("Nova senha", state.newPassword, onNewPasswordChange, Icons.Outlined.Lock, "Mínimo 6 caracteres")
                 AuthPasswordField("Confirmar nova senha", state.confirmPassword, onConfirmPasswordChange, Icons.Outlined.Lock, "Repita a senha")
                 AuthErrorText(state.error)
@@ -98,9 +92,11 @@ fun ForgotPasswordScreen(
                 )
             }
             Spacer(Modifier.height(12.dp))
-            TextButton(onClick = onBack) {
-                Text("Voltar para o login", color = colors.textSecondary)
-            }
+            TextLinkButton(
+                text = "Voltar para o login",
+                onClick = onBack,
+                color = colors.textSecondary,
+            )
         }
     }
 }

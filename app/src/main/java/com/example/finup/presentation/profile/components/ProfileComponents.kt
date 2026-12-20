@@ -19,7 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Phone
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -32,8 +31,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.example.finup.domain.model.UserProfile
-import com.example.finup.presentation.components.FormField
-import com.example.finup.presentation.components.FinUpTextField
+import com.example.finup.presentation.components.ButtonComponent
+import com.example.finup.presentation.components.FinUpInputField
 import com.example.finup.presentation.components.IconBadge
 import com.example.finup.presentation.components.drawWaves
 import com.example.finup.presentation.theme.FinUpThemeExtras
@@ -79,17 +78,19 @@ fun ProfileHeroCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onHeroMuted,
             )
-            Button(
+            ButtonComponent(
+                text = "Editar dados",
                 onClick = onEdit,
                 modifier = Modifier.padding(top = 8.dp),
+                fillWidth = false,
+                height = 40.dp,
+                textStyle = MaterialTheme.typography.labelLarge,
                 shape = RoundedCornerShape(50),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = colors.onHero.copy(alpha = 0.14f),
                     contentColor = colors.onHero,
                 ),
-            ) {
-                Text("Editar dados", style = MaterialTheme.typography.labelLarge)
-            }
+            )
         }
     }
 }
@@ -125,48 +126,47 @@ fun ProfileEditSheet(
                 color = colors.textSecondary,
             )
 
-            FormField(label = "Nome") {
-                FinUpTextField(
-                    value = name,
-                    onValueChange = onNameChange,
-                    placeholder = "Seu nome",
-                    icon = Icons.Outlined.Person,
-                    hasError = error != null && name.isBlank(),
-                )
-            }
-            FormField(label = "E-mail", optional = true) {
-                FinUpTextField(
-                    value = email,
-                    onValueChange = onEmailChange,
-                    placeholder = "voce@exemplo.com",
-                    icon = Icons.Outlined.Email,
-                )
-            }
-            FormField(label = "Telefone", optional = true) {
-                FinUpTextField(
-                    value = phone,
-                    onValueChange = onPhoneChange,
-                    placeholder = "(00) 00000-0000",
-                    icon = Icons.Outlined.Phone,
-                )
-            }
+            FinUpInputField(
+                label = "Nome",
+                value = name,
+                onValueChange = onNameChange,
+                placeholder = "Seu nome",
+                icon = Icons.Outlined.Person,
+                error = if (error != null && name.isBlank()) error else null,
+            )
+            FinUpInputField(
+                label = "E-mail",
+                value = email,
+                onValueChange = onEmailChange,
+                placeholder = "voce@exemplo.com",
+                icon = Icons.Outlined.Email,
+                optional = true,
+            )
+            FinUpInputField(
+                label = "Telefone",
+                value = phone,
+                onValueChange = onPhoneChange,
+                placeholder = "(00) 00000-0000",
+                icon = Icons.Outlined.Phone,
+                optional = true,
+            )
 
             if (error != null) {
                 Text(error, style = MaterialTheme.typography.labelMedium, color = colors.expense)
             }
 
-            Button(
+            ButtonComponent(
+                text = if (isSaving) "Salvando..." else "Salvar dados",
                 onClick = onSave,
                 enabled = !isSaving,
-                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+                loading = isSaving,
+                modifier = Modifier.padding(bottom = 16.dp),
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = colors.hero,
                     contentColor = colors.onHero,
                 ),
-            ) {
-                Text(if (isSaving) "Salvando..." else "Salvar dados")
-            }
+            )
         }
     }
 }

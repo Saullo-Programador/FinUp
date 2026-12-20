@@ -13,8 +13,6 @@ import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,8 +27,8 @@ import com.example.finup.presentation.auth.components.AuthCard
 import com.example.finup.presentation.auth.components.AuthErrorText
 import com.example.finup.presentation.auth.components.AuthPasswordField
 import com.example.finup.presentation.auth.components.AuthPrimaryButton
-import com.example.finup.presentation.components.FinUpTextField
-import com.example.finup.presentation.components.FormField
+import com.example.finup.presentation.components.FinUpInputField
+import com.example.finup.presentation.components.TextLinkButton
 import com.example.finup.presentation.theme.FinUpTheme
 import com.example.finup.presentation.theme.FinUpThemeExtras
 
@@ -84,15 +82,9 @@ fun SignUpScreen(
             )
             Spacer(Modifier.height(24.dp))
             AuthCard {
-                FormField(label = "Nome") {
-                    FinUpTextField(state.name, onNameChange, "Seu nome", Icons.Outlined.Person)
-                }
-                FormField(label = "Usuário") {
-                    FinUpTextField(state.username, onUsernameChange, "Ex.: mariana", Icons.Outlined.Person)
-                }
-                FormField(label = "E-mail") {
-                    FinUpTextField(state.email, onEmailChange, "voce@exemplo.com", Icons.Outlined.Email)
-                }
+                FinUpInputField("Nome", state.name, onNameChange, "Seu nome", Icons.Outlined.Person)
+                FinUpInputField("Usuário", state.username, onUsernameChange, "Ex.: mariana", Icons.Outlined.Person)
+                FinUpInputField("E-mail", state.email, onEmailChange, "voce@exemplo.com", Icons.Outlined.Email)
                 AuthPasswordField("Senha", state.password, onPasswordChange, Icons.Outlined.Lock, "Mínimo 6 caracteres")
                 AuthPasswordField("Confirmar senha", state.confirmPassword, onConfirmPasswordChange, Icons.Outlined.Lock, "Repita a senha")
                 AuthErrorText(state.error)
@@ -104,9 +96,11 @@ fun SignUpScreen(
                 )
             }
             Spacer(Modifier.height(12.dp))
-            TextButton(onClick = onGoSignIn) {
-                Text("Já tenho conta? Entrar", color = colors.textSecondary)
-            }
+            TextLinkButton(
+                text = "Já tenho conta? Entrar",
+                onClick = onGoSignIn,
+                color = colors.textSecondary,
+            )
         }
     }
 }

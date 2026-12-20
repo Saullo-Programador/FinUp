@@ -33,6 +33,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.finup.presentation.theme.FinUpThemeExtras
@@ -102,6 +105,8 @@ fun FinUpTextField(
     icon: ImageVector,
     modifier: Modifier = Modifier,
     hasError: Boolean = false,
+    keyboardOptions: KeyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+    visualTransformation: VisualTransformation = VisualTransformation.None,
 ) {
     val colors = FinUpThemeExtras.colors
     BasicTextField(
@@ -111,7 +116,8 @@ fun FinUpTextField(
         singleLine = true,
         textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.textPrimary),
         cursorBrush = SolidColor(colors.brand),
-        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+        keyboardOptions = keyboardOptions,
+        visualTransformation = visualTransformation,
         decorationBox = { innerTextField ->
             Surface(
                 shape = RoundedCornerShape(14.dp),
@@ -231,6 +237,182 @@ fun <T> FinUpDropdownField(
                         onCreateClick()
                     },
                 )
+            }
+        }
+    }
+}
+
+/**
+ * Par “rótulo + campo de texto”: evita repetir FormField + FinUpTextField em cada tela.
+ */
+@Composable
+fun FinUpInputField(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    icon: ImageVector,
+    modifier: Modifier = Modifier,
+    optional: Boolean = false,
+    error: String? = null,
+    keyboardOptions: KeyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+) {
+    FormField(label = label, modifier = modifier, optional = optional, error = error) {
+        FinUpTextField(
+            value = value,
+            onValueChange = onValueChange,
+            placeholder = placeholder,
+            icon = icon,
+            hasError = error != null,
+            keyboardOptions = keyboardOptions,
+        )
+    }
+}
+
+/** Versão de senha do par acima, com alternância de visibilidade. */
+@Composable
+fun FinUpPasswordInputField(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    icon: ImageVector,
+    modifier: Modifier = Modifier,
+    error: String? = null,
+    visible: Boolean = false,
+) {
+    FormField(label = label, modifier = modifier, error = error) {
+        FinUpTextField(
+            value = value,
+            onValueChange = onValueChange,
+            placeholder = placeholder,
+            icon = icon,
+            hasError = error != null,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
+        )
+    }
+}
+
+/** Par “rótulo + campo clicável” para datas e seleções simples. */
+@Composable
+fun FinUpSelectorInputField(
+    label: String,
+    text: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    optional: Boolean = false,
+    error: String? = null,
+    isPlaceholder: Boolean = false,
+    showChevron: Boolean = false,
+    enabled: Boolean = true,
+) {
+    FormField(label = label, modifier = modifier, optional = optional, error = error) {
+        FinUpSelectorField(
+            text = text,
+            icon = icon,
+            onClick = onClick,
+            isPlaceholder = isPlaceholder,
+            showChevron = showChevron,
+            enabled = enabled,
+            hasError = error != null,
+        )
+    }
+}
+
+/** Par “rótulo + dropdown”, com opção de criar novo item. */
+@Composable
+fun <T> FinUpDropdownInputField(
+    label: String,
+    selected: T?,
+    options: List<T>,
+    optionLabel: (T) -> String,
+    onSelect: (T) -> Unit,
+    icon: ImageVector,
+    modifier: Modifier = Modifier,
+    optional: Boolean = false,
+    error: String? = null,
+    placeholder: String = "",
+    enabled: Boolean = true,
+    optionIcon: ((T) -> ImageVector)? = null,
+    optionTint: ((T) -> Color)? = null,
+    createLabel: String? = null,
+    onCreateClick: (() -> Unit)? = null,
+) {
+    FormField(label = label, modifier = modifier, optional = optional, error = error) {
+        FinUpDropdownField(
+            selected = selected,
+            options = options,
+            optionLabel = optionLabel,
+            onSelect = onSelect,
+            icon = icon,
+            placeholder = placeholder,
+            enabled = enabled,
+            hasError = error != null,
+            optionIcon = optionIcon,
+            optionTint = optionTint,
+            createLabel = createLabel,
+            onCreateClick = onCreateClick,
+        )
+    }
+}
+
+/** Par “rótulo + campo monetário”, com valor em centavos. */
+@Composable
+fun FinUpMoneyInputField(
+    label: String,
+    cents: Long,
+    onCentsChange: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+    optional: Boolean = false,
+    error: String? = null,
+    compact: Boolean = false,
+    maxDigits: Int = 9,
+    formattedValue: String? = null,
+    helper: String? = null,
+) {
+    val colors = FinUpThemeExtras.colors
+    val display = if (cents == 0L) "" else (cents / 100).toString()
+    FormField(label = label, modifier = modifier, optional = optional, error = error) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = colors.surface,
+                border = BorderStroke(1.dp, if (error != null) colors.expense else colors.border),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                BasicTextField(
+                    value = display,
+                    onValueChange = { text ->
+                        val digits = text.filter { it.isDigit() }.take(maxDigits)
+                        onCentsChange((digits.toLongOrNull() ?: 0L) * 100)
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = if (compact) 12.dp else 14.dp),
+                    singleLine = true,
+                    textStyle = (if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.headlineSmall)
+                        .copy(color = colors.textPrimary),
+                    cursorBrush = SolidColor(colors.brand),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    decorationBox = { inner ->
+                        if (display.isEmpty()) {
+                            Text(
+                                "R$ 0,00",
+                                style = if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.headlineSmall,
+                                color = colors.textSecondary,
+                            )
+                        }
+                        inner()
+                    }
+                )
+            }
+            if (formattedValue != null) {
+                Text(formattedValue, style = MaterialTheme.typography.labelMedium, color = colors.textSecondary)
+            }
+            if (helper != null) {
+                Text(helper, style = MaterialTheme.typography.labelMedium, color = colors.textSecondary)
             }
         }
     }

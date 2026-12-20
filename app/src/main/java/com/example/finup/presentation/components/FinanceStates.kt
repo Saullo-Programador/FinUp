@@ -16,7 +16,6 @@ import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -40,12 +39,11 @@ fun FinanceEmptyState(
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null
 ) {
-    Card(
+    FinUpCard(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         ),
-        shape = RoundedCornerShape(16.dp)
     ) {
         Column(
             modifier = Modifier
@@ -103,12 +101,11 @@ fun FinanceLoading(
     modifier: Modifier = Modifier,
     message: String = "Carregando..."
 ) {
-    Card(
+    FinUpCard(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         ),
-        shape = RoundedCornerShape(16.dp)
     ) {
         Column(
             modifier = Modifier
@@ -140,7 +137,7 @@ fun FinanceErrorState(
     title: String = "Algo deu errado",
     retryLabel: String = "Tentar novamente"
 ) {
-    Card(
+    FinUpCard(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.2f)
@@ -149,7 +146,6 @@ fun FinanceErrorState(
             width = 1.dp,
             color = MaterialTheme.colorScheme.error.copy(alpha = 0.3f)
         ),
-        shape = RoundedCornerShape(16.dp)
     ) {
         Column(
             modifier = Modifier

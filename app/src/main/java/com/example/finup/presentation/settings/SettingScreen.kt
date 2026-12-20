@@ -2,7 +2,9 @@ package com.example.finup.presentation.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -11,6 +13,7 @@ import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Person
@@ -21,8 +24,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.fragment.app.FragmentActivity
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.finup.domain.model.AppSettings
@@ -34,8 +39,10 @@ import com.example.finup.presentation.components.FinUpSecurityBanner
 import com.example.finup.presentation.components.FinUpValueTrailing
 import com.example.finup.presentation.components.FinUpVisualSwitch
 import com.example.finup.presentation.components.HeaderComponents
+import com.example.finup.presentation.settings.components.ResetDataDialog
 import com.example.finup.presentation.theme.FinUpTheme
 import com.example.finup.presentation.theme.FinUpThemeExtras
+import com.example.finup.util.BiometricHelper
 
 data class SettingsActions(
     val onDarkThemeChange: (Boolean) -> Unit = {},
@@ -50,6 +57,7 @@ data class SettingsActions(
     val onNavigateGoals: () -> Unit = {},
     val onBack: () -> Unit = {},
     val onLogout: () -> Unit = {},
+    val onResetData: () -> Unit = {},
 )
 
 @Composable
@@ -64,13 +72,35 @@ fun SettingsRoute(
     onNavigateGoals: () -> Unit,
     onBack: () -> Unit,
     onLogout: () -> Unit,
+    onResetData: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val resetState by viewModel.resetState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val activity = context as? FragmentActivity
+    val canUseBiometric = settings.biometricLock && BiometricHelper.canAuthenticate(context)
 
     SettingsScreen(
         settings = settings,
         isDarkTheme = isDarkTheme,
+        resetState = resetState,
+        canUseBiometric = canUseBiometric,
+        onResetPasswordChange = viewModel::onResetPasswordChange,
+        onResetPasswordVisibleChange = viewModel::onResetPasswordVisibleChange,
+        onResetDialogDismiss = viewModel::hideResetDialog,
+        onResetWithPassword = { viewModel.resetWithPassword(onResetData) },
+        onResetWithBiometrics = {
+            if (activity != null) {
+                BiometricHelper.authenticate(
+                    activity = activity,
+                    title = "Confirmar exclusão de dados",
+                    subtitle = "Use sua biometria para apagar todos os dados do app",
+                    onSuccess = { viewModel.resetWithBiometrics(onResetData) },
+                    onError = { /* silencioso; usuário pode usar senha */ },
+                )
+            }
+        },
         actions = SettingsActions(
             onDarkThemeChange = { value ->
                 viewModel.onDarkThemeChange(value)
@@ -87,6 +117,7 @@ fun SettingsRoute(
             onNavigateGoals = onNavigateGoals,
             onBack = onBack,
             onLogout = { viewModel.logout(onLogout) },
+            onResetData = viewModel::showResetDialog,
         ),
     )
 }
@@ -96,6 +127,13 @@ fun SettingsScreen(
     settings: AppSettings,
     isDarkTheme: Boolean,
     actions: SettingsActions,
+    resetState: ResetDataUiState = ResetDataUiState(),
+    canUseBiometric: Boolean = false,
+    onResetPasswordChange: (String) -> Unit = {},
+    onResetPasswordVisibleChange: () -> Unit = {},
+    onResetDialogDismiss: () -> Unit = {},
+    onResetWithPassword: () -> Unit = {},
+    onResetWithBiometrics: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val colors = FinUpThemeExtras.colors
@@ -208,11 +246,35 @@ fun SettingsScreen(
                     iconTint = colors.expense,
                     iconContainer = colors.expenseContainer,
                     titleColor = colors.expense,
+                )
+                FinUpListRow(
+                    icon = Icons.Outlined.DeleteForever,
+                    title = "Apagar dados do app",
+                    subtitle = "Exclui conta e todos os dados locais",
+                    onClick = actions.onResetData,
+                    iconTint = colors.expense,
+                    iconContainer = colors.expenseContainer,
+                    titleColor = colors.expense,
                     showDivider = false,
                 )
             }
 
             FinUpSecurityBanner()
+        }
+
+        if (resetState.isDialogVisible) {
+            ResetDataDialog(
+                password = resetState.password,
+                passwordVisible = resetState.passwordVisible,
+                error = resetState.error,
+                isResetting = resetState.isResetting,
+                canUseBiometric = canUseBiometric,
+                onPasswordChange = onResetPasswordChange,
+                onTogglePasswordVisible = onResetPasswordVisibleChange,
+                onDismiss = onResetDialogDismiss,
+                onConfirmPassword = onResetWithPassword,
+                onConfirmBiometric = onResetWithBiometrics,
+            )
         }
     }
 }

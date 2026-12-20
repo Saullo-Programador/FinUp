@@ -8,9 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
@@ -21,7 +18,6 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -32,18 +28,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.finup.domain.model.GoalIcon
 import com.example.finup.presentation.components.FinUpCard
-import com.example.finup.presentation.components.FinUpSelectorField
-import com.example.finup.presentation.components.FinUpTextField
-import com.example.finup.presentation.components.FormField
+import com.example.finup.presentation.components.FinUpInputField
+import com.example.finup.presentation.components.FinUpMoneyInputField
+import com.example.finup.presentation.components.FinUpSelectorInputField
 import com.example.finup.presentation.components.HeaderComponents
+import com.example.finup.presentation.components.TextLinkButton
 import com.example.finup.presentation.goals.components.GoalIconPicker
 import com.example.finup.presentation.goals.components.PrimaryActionButton
 import com.example.finup.presentation.theme.FinUpTheme
@@ -118,15 +113,13 @@ fun NewGoalScreen(
 
             FinUpCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("VALOR DA META", style = MaterialTheme.typography.labelSmall, color = colors.textSecondary)
-                    MoneyInput(
+                    FinUpMoneyInputField(
+                        label = "Valor da meta",
                         cents = state.targetCents,
                         onCentsChange = actions.onTargetChange,
-                    )
-                    Text(
-                        text = state.targetError ?: "Informe o valor que deseja alcançar",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (state.targetError != null) colors.expense else colors.textSecondary,
+                        error = state.targetError,
+                        helper = if (state.targetError == null) "Informe o valor que deseja alcançar" else null,
+                        formattedValue = if (state.targetCents > 0) state.targetCents.toBrl() else null,
                     )
                 }
             }
@@ -135,33 +128,31 @@ fun NewGoalScreen(
                 Text("Detalhes da meta", style = MaterialTheme.typography.titleLarge, color = colors.textPrimary)
                 FinUpCard {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        FormField(label = "Nome da meta", error = state.nameError) {
-                            FinUpTextField(
-                                value = state.name,
-                                onValueChange = actions.onNameChange,
-                                placeholder = "Ex.: Reserva de emergência",
-                                icon = Icons.Outlined.Flag,
-                                hasError = state.nameError != null,
-                            )
-                        }
-                        FormField(label = "Prazo", optional = true) {
-                            FinUpSelectorField(
-                                text = state.deadline?.toShortPtBr() ?: "Selecionar data limite",
-                                icon = Icons.Outlined.Event,
-                                onClick = { showDatePicker = true },
-                                isPlaceholder = state.deadline == null,
-                            )
-                        }
-                        FormField(label = "Valor já guardado", optional = true) {
-                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                MoneyInput(cents = state.savedCents, onCentsChange = actions.onSavedChange, compact = true)
-                                Text(
-                                    "Se já começou a guardar, registre o valor inicial.",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = colors.textSecondary,
-                                )
-                            }
-                        }
+                        FinUpInputField(
+                            label = "Nome da meta",
+                            value = state.name,
+                            onValueChange = actions.onNameChange,
+                            placeholder = "Ex.: Reserva de emergência",
+                            icon = Icons.Outlined.Flag,
+                            error = state.nameError,
+                        )
+                        FinUpSelectorInputField(
+                            label = "Prazo",
+                            text = state.deadline?.toShortPtBr() ?: "Selecionar data limite",
+                            icon = Icons.Outlined.Event,
+                            onClick = { showDatePicker = true },
+                            isPlaceholder = state.deadline == null,
+                            optional = true,
+                        )
+                        FinUpMoneyInputField(
+                            label = "Valor já guardado",
+                            cents = state.savedCents,
+                            onCentsChange = actions.onSavedChange,
+                            optional = true,
+                            compact = true,
+                            helper = "Se já começou a guardar, registre o valor inicial.",
+                            formattedValue = if (state.savedCents > 0) state.savedCents.toBrl() else null,
+                        )
                     }
                 }
             }
@@ -200,60 +191,20 @@ fun NewGoalScreen(
         DatePickerDialog(
             onDismissRequest = { showDatePicker = false },
             confirmButton = {
-                TextButton(onClick = {
-                    pickerState.selectedDateMillis?.let {
-                        actions.onDeadlineChange(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate())
-                    }
-                    showDatePicker = false
-                }) { Text("OK") }
+                TextLinkButton(
+                    text = "OK",
+                    onClick = {
+                        pickerState.selectedDateMillis?.let {
+                            actions.onDeadlineChange(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate())
+                        }
+                        showDatePicker = false
+                    },
+                )
             },
-            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text("Cancelar") } },
+            dismissButton = { TextLinkButton(text = "Cancelar", onClick = { showDatePicker = false }) },
         ) {
             DatePicker(state = pickerState)
         }
-    }
-}
-
-@Composable
-private fun MoneyInput(
-    cents: Long,
-    onCentsChange: (Long) -> Unit,
-    compact: Boolean = false,
-) {
-    val colors = FinUpThemeExtras.colors
-    val display = if (cents == 0L) "" else (cents / 100).toString()
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = colors.surface,
-        border = androidx.compose.foundation.BorderStroke(1.dp, colors.border),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        BasicTextField(
-            value = display,
-            onValueChange = { text ->
-                val digits = text.filter { it.isDigit() }.take(9)
-                onCentsChange((digits.toLongOrNull() ?: 0L) * 100)
-            },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = if (compact) 12.dp else 14.dp),
-            singleLine = true,
-            textStyle = (if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.headlineSmall)
-                .copy(color = colors.textPrimary),
-            cursorBrush = SolidColor(colors.brand),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            decorationBox = { inner ->
-                if (display.isEmpty()) {
-                    Text(
-                        if (compact) "R$ 0,00" else "R$ 0,00",
-                        style = if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.headlineSmall,
-                        color = colors.textSecondary,
-                    )
-                }
-                inner()
-            }
-        )
-    }
-    if (cents > 0) {
-        Text(cents.toBrl(), style = MaterialTheme.typography.labelMedium, color = colors.textSecondary)
     }
 }
 

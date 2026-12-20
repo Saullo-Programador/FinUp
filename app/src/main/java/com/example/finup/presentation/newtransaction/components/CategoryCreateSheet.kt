@@ -23,7 +23,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.rounded.Category
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -42,8 +41,8 @@ import androidx.compose.ui.unit.dp
 import com.example.finup.domain.model.CategoryIconKey
 import com.example.finup.domain.model.CategoryPalette
 import com.example.finup.domain.model.TransactionType
-import com.example.finup.presentation.components.FormField
-import com.example.finup.presentation.components.FinUpTextField
+import com.example.finup.presentation.components.ButtonComponent
+import com.example.finup.presentation.components.FinUpInputField
 import com.example.finup.presentation.components.icon
 import com.example.finup.presentation.newtransaction.NewCategoryDraft
 import com.example.finup.presentation.theme.FinUpThemeExtras
@@ -107,15 +106,14 @@ fun CategoryCreateSheet(
                 }
             }
 
-            FormField(label = "Nome da categoria", error = draft.nameError) {
-                FinUpTextField(
-                    value = draft.name,
-                    onValueChange = onNameChange,
-                    placeholder = "Ex.: Transporte, Pets...",
-                    icon = Icons.Rounded.Category,
-                    hasError = draft.nameError != null,
-                )
-            }
+            FinUpInputField(
+                label = "Nome da categoria",
+                value = draft.name,
+                onValueChange = onNameChange,
+                placeholder = "Ex.: Transporte, Pets...",
+                icon = Icons.Rounded.Category,
+                error = draft.nameError,
+            )
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Ícone", style = MaterialTheme.typography.labelLarge, color = colors.textPrimary)
@@ -181,21 +179,18 @@ fun CategoryCreateSheet(
                 TypeSelector(selected = draft.type, onSelect = onTypeChange)
             }
 
-            Button(
+            ButtonComponent(
+                text = if (draft.isSaving) "Criando..." else "Criar categoria",
                 onClick = onCreate,
                 enabled = !draft.isSaving,
-                modifier = Modifier.fillMaxWidth(),
+                loading = draft.isSaving,
                 shape = RoundedCornerShape(14.dp),
+                textStyle = MaterialTheme.typography.titleSmall,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = colors.hero,
                     contentColor = colors.onHero,
                 ),
-            ) {
-                Text(
-                    text = if (draft.isSaving) "Criando..." else "Criar categoria",
-                    style = MaterialTheme.typography.titleSmall,
-                )
-            }
+            )
 
             Box(Modifier.fillMaxWidth().navigationBarsPadding())
         }

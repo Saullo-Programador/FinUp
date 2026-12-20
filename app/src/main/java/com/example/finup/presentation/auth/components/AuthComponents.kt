@@ -1,38 +1,28 @@
 package com.example.finup.presentation.auth.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.finup.presentation.components.ButtonComponent
 import com.example.finup.presentation.components.FinUpBrandImage
 import com.example.finup.presentation.components.FinUpCard
-import com.example.finup.presentation.components.FormField
+import com.example.finup.presentation.components.FinUpPasswordInputField
+import com.example.finup.presentation.components.SecondaryButtonComponent
 import com.example.finup.presentation.theme.FinUpThemeExtras
 
 @Composable
@@ -71,60 +61,15 @@ fun AuthPasswordField(
     error: String? = null,
     visible: Boolean = false,
 ) {
-    FormField(label = label, error = error, modifier = modifier) {
-        PasswordTextField(
-            value = value,
-            onValueChange = onValueChange,
-            placeholder = placeholder,
-            icon = icon,
-            hasError = error != null,
-            visible = visible,
-        )
-    }
-}
-
-@Composable
-private fun PasswordTextField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    placeholder: String,
-    icon: ImageVector,
-    hasError: Boolean,
-    visible: Boolean,
-) {
-    val colors = FinUpThemeExtras.colors
-    BasicTextField(
+    FinUpPasswordInputField(
+        label = label,
         value = value,
         onValueChange = onValueChange,
-        modifier = Modifier.fillMaxWidth(),
-        singleLine = true,
-        textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.textPrimary),
-        cursorBrush = SolidColor(colors.brand),
-        visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-        decorationBox = { innerTextField ->
-            Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = colors.surface,
-                border = BorderStroke(1.dp, if (hasError) colors.expense else colors.border),
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 14.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(icon, null, Modifier.size(18.dp), tint = colors.textSecondary)
-                    Box(Modifier.weight(1f)) {
-                        if (value.isEmpty()) {
-                            Text(placeholder, style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
-                        }
-                        innerTextField()
-                    }
-                }
-            }
-        },
+        icon = icon,
+        placeholder = placeholder,
+        modifier = modifier,
+        error = error,
+        visible = visible,
     )
 }
 
@@ -136,15 +81,19 @@ fun AuthPrimaryButton(
     enabled: Boolean = true,
 ) {
     val colors = FinUpThemeExtras.colors
-    Button(
+    ButtonComponent(
+        text = text,
         onClick = onClick,
+        modifier = modifier,
         enabled = enabled,
-        modifier = modifier.fillMaxWidth(),
+        textStyle = MaterialTheme.typography.titleSmall,
+        height = 48.dp,
         shape = RoundedCornerShape(14.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = colors.hero, contentColor = colors.onHero),
-    ) {
-        Text(text, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(vertical = 4.dp))
-    }
+        colors = ButtonDefaults.buttonColors(
+            containerColor = colors.hero,
+            contentColor = colors.onHero,
+        ),
+    )
 }
 
 @Composable
@@ -153,16 +102,13 @@ fun AuthSecondaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = FinUpThemeExtras.colors
-    OutlinedButton(
+    SecondaryButtonComponent(
+        text = text,
         onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier,
+        height = 48.dp,
         shape = RoundedCornerShape(14.dp),
-        border = BorderStroke(1.dp, colors.border),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.textPrimary),
-    ) {
-        Text(text, style = MaterialTheme.typography.titleSmall)
-    }
+    )
 }
 
 @Composable
@@ -178,12 +124,12 @@ fun AuthErrorText(message: String?, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun AuthCard(content: @Composable () -> Unit) {
-
-    Column(
-        modifier = Modifier.padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        content()
+fun AuthCard(content: @Composable ColumnScope.() -> Unit) {
+    FinUpCard {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            content = content,
+        )
     }
 }

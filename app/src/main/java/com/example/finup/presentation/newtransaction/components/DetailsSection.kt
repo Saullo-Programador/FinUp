@@ -14,7 +14,6 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,10 +24,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.finup.domain.model.CategoryTransaction
-import com.example.finup.presentation.components.FinUpDropdownField
-import com.example.finup.presentation.components.FinUpSelectorField
-import com.example.finup.presentation.components.FinUpTextField
-import com.example.finup.presentation.components.FormField
+import com.example.finup.presentation.components.FinUpDropdownInputField
+import com.example.finup.presentation.components.FinUpInputField
+import com.example.finup.presentation.components.FinUpSelectorInputField
+import com.example.finup.presentation.components.TextLinkButton
 import com.example.finup.presentation.components.icon
 import com.example.finup.presentation.newtransaction.NewTransactionActions
 import com.example.finup.presentation.newtransaction.NewTransactionUiState
@@ -55,39 +54,36 @@ fun DetailsSection(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Dados da transação", style = MaterialTheme.typography.titleLarge, color = colors.textPrimary)
 
-        FormField(label = "Descrição", error = state.errors.description) {
-            FinUpTextField(
-                value = state.description,
-                onValueChange = actions.onDescriptionChange,
-                placeholder = "Ex.: salário, supermercado...",
-                icon = Icons.AutoMirrored.Outlined.Notes,
-                hasError = state.errors.description != null,
-            )
-        }
+        FinUpInputField(
+            label = "Descrição",
+            value = state.description,
+            onValueChange = actions.onDescriptionChange,
+            placeholder = "Ex.: salário, supermercado...",
+            icon = Icons.AutoMirrored.Outlined.Notes,
+            error = state.errors.description,
+        )
 
-        FormField(label = "Data da transação") {
-            FinUpSelectorField(
-                text = state.date.toFieldLabel(),
-                icon = Icons.Outlined.CalendarToday,
-                onClick = { showDatePicker = true },
-            )
-        }
+        FinUpSelectorInputField(
+            label = "Data da transação",
+            text = state.date.toFieldLabel(),
+            icon = Icons.Outlined.CalendarToday,
+            onClick = { showDatePicker = true },
+        )
 
-        FormField(label = "Categoria", error = state.errors.category) {
-            FinUpDropdownField<CategoryTransaction>(
-                selected = state.category,
-                options = state.availableCategories,
-                optionLabel = { it.name },
-                optionIcon = { it.iconKey.icon },
-                optionTint = { it.colorHex.toFinUpColor() },
-                onSelect = actions.onCategoryChange,
-                icon = Icons.Outlined.Sell,
-                placeholder = "Selecionar categoria",
-                hasError = state.errors.category != null,
-                createLabel = "Criar nova categoria",
-                onCreateClick = actions.categories.onOpen,
-            )
-        }
+        FinUpDropdownInputField<CategoryTransaction>(
+            label = "Categoria",
+            selected = state.category,
+            options = state.availableCategories,
+            optionLabel = { it.name },
+            optionIcon = { it.iconKey.icon },
+            optionTint = { it.colorHex.toFinUpColor() },
+            onSelect = actions.onCategoryChange,
+            icon = Icons.Outlined.Sell,
+            placeholder = "Selecionar categoria",
+            error = state.errors.category,
+            createLabel = "Criar nova categoria",
+            onCreateClick = actions.categories.onOpen,
+        )
     }
 
     if (showDatePicker) {
@@ -115,16 +111,17 @@ private fun TransactionDatePicker(
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(
+            TextLinkButton(
+                text = "OK",
                 onClick = {
                     pickerState.selectedDateMillis?.let {
                         onConfirm(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate())
                     }
                     onDismiss()
                 },
-            ) { Text("OK") }
+            )
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
+        dismissButton = { TextLinkButton(text = "Cancelar", onClick = onDismiss) },
     ) {
         DatePicker(state = pickerState)
     }

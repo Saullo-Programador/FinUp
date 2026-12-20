@@ -18,8 +18,15 @@ class TransactionRepositoryImpl @Inject constructor(
     override fun observeTransactions(): Flow<List<FinancialTransaction>> =
         transactionDao.observeAll().map { entities -> entities.map { it.toDomain() } }
 
+    override suspend fun getById(id: String): FinancialTransaction? =
+        transactionDao.getById(id)?.toDomain()
+
     override suspend fun upsert(transaction: FinancialTransaction) {
         transactionDao.upsert(transaction.toEntity())
+    }
+
+    override suspend fun deleteById(id: String) {
+        transactionDao.deleteById(id)
     }
 
     override suspend fun upsertAll(transactions: List<FinancialTransaction>) {
