@@ -2,22 +2,25 @@ package com.example.finup.presentation.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.Event
-import androidx.compose.material.icons.outlined.Fingerprint
-import androidx.compose.material.icons.outlined.Language
-import androidx.compose.material.icons.outlined.DeleteForever
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
+import androidx.compose.material.icons.outlined.AccountBalance
+import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.DeleteForever
+import androidx.compose.material.icons.outlined.DonutLarge
+import androidx.compose.material.icons.outlined.Fingerprint
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.PieChart
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -25,37 +28,47 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.finup.domain.model.AppSettings
 import com.example.finup.presentation.components.FinUpBottomBar
+import com.example.finup.presentation.components.FinUpCard
 import com.example.finup.presentation.components.FinUpDestination
 import com.example.finup.presentation.components.FinUpListRow
 import com.example.finup.presentation.components.FinUpListSection
-import com.example.finup.presentation.components.FinUpSecurityBanner
-import com.example.finup.presentation.components.FinUpValueTrailing
 import com.example.finup.presentation.components.FinUpVisualSwitch
-import com.example.finup.presentation.components.HeaderComponents
+import com.example.finup.presentation.components.MenuTile
+import com.example.finup.presentation.components.SegmentedTabs
 import com.example.finup.presentation.settings.components.ResetDataDialog
+import com.example.finup.presentation.theme.FinUpSpacing
 import com.example.finup.presentation.theme.FinUpTheme
 import com.example.finup.presentation.theme.FinUpThemeExtras
 import com.example.finup.util.BiometricHelper
 
+private enum class ThemeOption(val label: String, val value: Boolean?) {
+    SYSTEM("Sistema", null),
+    LIGHT("Claro", false),
+    DARK("Escuro", true),
+}
+
 data class SettingsActions(
-    val onDarkThemeChange: (Boolean) -> Unit = {},
+    val onThemePreferenceChange: (Boolean?) -> Unit = {},
     val onGoalRemindersChange: (Boolean) -> Unit = {},
     val onWeeklySummaryChange: (Boolean) -> Unit = {},
     val onBiometricChange: (Boolean) -> Unit = {},
     val onOpenProfile: () -> Unit = {},
+    val onOpenBanks: () -> Unit = {},
+    val onOpenStatement: () -> Unit = {},
     val onOpenNotifications: () -> Unit = {},
+    val onOpenCategoryExpenses: () -> Unit = {},
+    val onOpenMonthlyBudget: () -> Unit = {},
     val onAddTransaction: () -> Unit = {},
     val onNavigateHome: () -> Unit = {},
-    val onNavigateStatement: () -> Unit = {},
+    val onNavigateStats: () -> Unit = {},
     val onNavigateGoals: () -> Unit = {},
-    val onBack: () -> Unit = {},
     val onLogout: () -> Unit = {},
     val onResetData: () -> Unit = {},
 )
@@ -63,14 +76,17 @@ data class SettingsActions(
 @Composable
 fun SettingsRoute(
     isDarkTheme: Boolean,
-    onDarkThemeChange: (Boolean) -> Unit,
+    onThemePreferenceChange: (Boolean?) -> Unit,
     onOpenProfile: () -> Unit,
+    onOpenBanks: () -> Unit,
+    onOpenStatement: () -> Unit,
     onOpenNotifications: () -> Unit,
+    onOpenCategoryExpenses: () -> Unit = {},
+    onOpenMonthlyBudget: () -> Unit = {},
     onAddTransaction: () -> Unit,
     onNavigateHome: () -> Unit,
-    onNavigateStatement: () -> Unit,
+    onNavigateStats: () -> Unit,
     onNavigateGoals: () -> Unit,
-    onBack: () -> Unit,
     onLogout: () -> Unit,
     onResetData: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
@@ -102,20 +118,23 @@ fun SettingsRoute(
             }
         },
         actions = SettingsActions(
-            onDarkThemeChange = { value ->
-                viewModel.onDarkThemeChange(value)
-                onDarkThemeChange(value)
+            onThemePreferenceChange = { value ->
+                viewModel.onThemePreferenceChange(value)
+                onThemePreferenceChange(value)
             },
             onGoalRemindersChange = viewModel::onGoalRemindersChange,
             onWeeklySummaryChange = viewModel::onWeeklySummaryChange,
             onBiometricChange = viewModel::onBiometricChange,
             onOpenProfile = onOpenProfile,
+            onOpenBanks = onOpenBanks,
+            onOpenStatement = onOpenStatement,
             onOpenNotifications = onOpenNotifications,
+            onOpenCategoryExpenses = onOpenCategoryExpenses,
+            onOpenMonthlyBudget = onOpenMonthlyBudget,
             onAddTransaction = onAddTransaction,
             onNavigateHome = onNavigateHome,
-            onNavigateStatement = onNavigateStatement,
+            onNavigateStats = onNavigateStats,
             onNavigateGoals = onNavigateGoals,
-            onBack = onBack,
             onLogout = { viewModel.logout(onLogout) },
             onResetData = viewModel::showResetDialog,
         ),
@@ -137,18 +156,20 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
 ) {
     val colors = FinUpThemeExtras.colors
+    val selectedThemeOption = ThemeOption.entries.firstOrNull { it.value == settings.darkTheme } ?: ThemeOption.SYSTEM
+
     Scaffold(
         modifier = modifier,
         containerColor = colors.background,
         bottomBar = {
             FinUpBottomBar(
-                selected = FinUpDestination.PROFILE,
+                selected = FinUpDestination.MORE,
                 onSelect = {
                     when (it) {
                         FinUpDestination.HOME -> actions.onNavigateHome()
-                        FinUpDestination.STATEMENT -> actions.onNavigateStatement()
+                        FinUpDestination.STATS -> actions.onNavigateStats()
                         FinUpDestination.GOALS -> actions.onNavigateGoals()
-                        FinUpDestination.PROFILE -> Unit
+                        FinUpDestination.MORE -> Unit
                     }
                 },
                 onAddClick = actions.onAddTransaction,
@@ -160,62 +181,83 @@ fun SettingsScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(
+                    start = FinUpSpacing.screenHorizontal,
+                    top = FinUpSpacing.md,
+                    end = FinUpSpacing.screenHorizontal,
+                    bottom = FinUpSpacing.xl,
+                ),
+            verticalArrangement = Arrangement.spacedBy(FinUpSpacing.sectionGap),
         ) {
             Column {
-                Text("Configurações", style = MaterialTheme.typography.headlineSmall, color = colors.textPrimary)
+                Text("Mais", style = MaterialTheme.typography.headlineMedium, color = colors.textPrimary)
                 Text(
-                    "Ajustes",
+                    "Atalhos, aparência e segurança da conta.",
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textSecondary,
                 )
             }
 
-            FinUpListSection("Conta") {
-                FinUpListRow(
-                    icon = Icons.Outlined.Person,
-                    title = "Perfil",
-                    subtitle = "Dados pessoais e preferências",
-                    onClick = actions.onOpenProfile,
-                    showChevron = true,
-                    showDivider = false,
-                )
+            // Grade 2 colunas de MenuTile (padrão Menu "Mais" do redesign)
+            Column(verticalArrangement = Arrangement.spacedBy(FinUpSpacing.sm)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(FinUpSpacing.sm)) {
+                    MenuTile(Icons.Outlined.Person, "Perfil", "Dados pessoais", actions.onOpenProfile, Modifier.weight(1f))
+                    MenuTile(Icons.AutoMirrored.Outlined.ReceiptLong, "Histórico", "Extrato completo", actions.onOpenStatement, Modifier.weight(1f))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(FinUpSpacing.sm)) {
+                    MenuTile(Icons.Outlined.AccountBalance, "Bancos", "Apps monitorados", actions.onOpenBanks, Modifier.weight(1f))
+                    MenuTile(Icons.Outlined.Notifications, "Notificações", "Alertas bancários", actions.onOpenNotifications, Modifier.weight(1f))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(FinUpSpacing.sm)) {
+                    MenuTile(Icons.Outlined.BarChart, "Estatísticas", "Análise por período", actions.onNavigateStats, Modifier.weight(1f))
+                    MenuTile(Icons.Outlined.DonutLarge, "Orçamento mensal", "Resumo real do mês", actions.onOpenMonthlyBudget, Modifier.weight(1f))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(FinUpSpacing.sm)) {
+                    MenuTile(Icons.Outlined.PieChart, "Categorias", "Despesas por categoria", actions.onOpenCategoryExpenses, Modifier.weight(1f))
+                    MenuTile(
+                        icon = Icons.AutoMirrored.Outlined.Logout,
+                        title = "Sair",
+                        description = "Encerrar sessão",
+                        onClick = actions.onLogout,
+                        iconTint = colors.warning,
+                        iconContainer = colors.warningContainer,
+                        titleColor = colors.warning,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
 
-            FinUpListSection("Aparência e idioma") {
-                FinUpListRow(
-                    icon = Icons.Outlined.DarkMode,
-                    title = "Modo escuro",
-                    onClick = { actions.onDarkThemeChange(!isDarkTheme) },
-                    trailing = { FinUpVisualSwitch(isDarkTheme) },
-                )
-                FinUpListRow(
-                    icon = Icons.Outlined.Language,
-                    title = "Idioma",
-                    onClick = {},
-                    trailing = { FinUpValueTrailing("Português (Brasil)") },
-                    showDivider = false,
-                )
+            // Seletor obrigatório: Claro / Escuro / Sistema
+            FinUpCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.padding(FinUpSpacing.cardPadding),
+                    verticalArrangement = Arrangement.spacedBy(FinUpSpacing.xs),
+                ) {
+                    Text(
+                        "Aparência",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.textPrimary,
+                    )
+                    SegmentedTabs(
+                        tabs = ThemeOption.entries,
+                        selected = selectedThemeOption,
+                        label = { it.label },
+                        onSelect = { actions.onThemePreferenceChange(it.value) },
+                    )
+                }
             }
 
-            FinUpListSection("Notificações") {
+            FinUpListSection("Preferências") {
                 FinUpListRow(
-                    icon = Icons.Outlined.Notifications,
-                    title = "Notificações bancárias",
-                    subtitle = "Histórico e permissão de acesso",
-                    onClick = actions.onOpenNotifications,
-                    showChevron = true,
-                )
-                FinUpListRow(
-                    icon = Icons.Outlined.Event,
+                    icon = Icons.Outlined.NotificationsActive,
                     title = "Lembretes de metas",
                     subtitle = "Acompanhe seus objetivos",
                     onClick = { actions.onGoalRemindersChange(!settings.goalReminders) },
                     trailing = { FinUpVisualSwitch(settings.goalReminders) },
                 )
                 FinUpListRow(
-                    icon = Icons.Outlined.Event,
+                    icon = Icons.Outlined.BarChart,
                     title = "Resumo semanal",
                     subtitle = "Receba um balanço toda semana",
                     onClick = { actions.onWeeklySummaryChange(!settings.weeklySummary) },
@@ -228,38 +270,21 @@ fun SettingsScreen(
                 FinUpListRow(
                     icon = Icons.Outlined.Fingerprint,
                     title = "Login por biometria",
-                    subtitle = "Use digital/biometria para entrar no app",
+                    subtitle = "Use digital para entrar no app",
                     onClick = { actions.onBiometricChange(!settings.biometricLock) },
                     trailing = { FinUpVisualSwitch(settings.biometricLock) },
                 )
                 FinUpListRow(
-                    icon = Icons.Outlined.Lock,
-                    title = "Senha da conta",
-                    subtitle = "Recupere pela tela de login (offline)",
-                    onClick = {},
-                    trailing = { FinUpValueTrailing("Local") },
-                )
-                FinUpListRow(
-                    icon = Icons.AutoMirrored.Outlined.Logout,
-                    title = "Sair da conta",
-                    onClick = actions.onLogout,
-                    iconTint = colors.expense,
-                    iconContainer = colors.expenseContainer,
-                    titleColor = colors.expense,
-                )
-                FinUpListRow(
                     icon = Icons.Outlined.DeleteForever,
                     title = "Apagar dados do app",
-                    subtitle = "Exclui conta e todos os dados locais",
+                    subtitle = "Exclui conta e dados locais",
                     onClick = actions.onResetData,
-                    iconTint = colors.expense,
-                    iconContainer = colors.expenseContainer,
-                    titleColor = colors.expense,
+                    iconTint = colors.warning,
+                    iconContainer = colors.warningContainer,
+                    titleColor = colors.warning,
                     showDivider = false,
                 )
             }
-
-            FinUpSecurityBanner()
         }
 
         if (resetState.isDialogVisible) {
@@ -279,14 +304,10 @@ fun SettingsScreen(
     }
 }
 
-@Preview(widthDp = 360, heightDp = 800)
+@Preview(name = "Mais Escuro", widthDp = 375, heightDp = 812)
 @Composable
-private fun SettingsPreview() {
-    FinUpTheme(darkTheme = false) {
-        SettingsScreen(
-            settings = AppSettings(),
-            isDarkTheme = false,
-            actions = SettingsActions(),
-        )
+private fun SettingsDarkPreview() {
+    FinUpTheme(darkTheme = true) {
+        SettingsScreen(AppSettings(), true, SettingsActions())
     }
 }

@@ -24,6 +24,14 @@ class NotificationRepositoryImpl @Inject constructor(
         notificationDao.upsert(notification.toEntity())
     }
 
+    override suspend fun markAsRead(id: String) {
+        notificationDao.markAsRead(id)
+    }
+
+    override suspend fun markAllAsRead() {
+        notificationDao.markAllAsRead()
+    }
+
     override suspend fun remove(id: String) {
         notificationDao.deleteById(id)
     }

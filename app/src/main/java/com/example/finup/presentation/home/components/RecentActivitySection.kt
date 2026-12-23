@@ -5,11 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.finup.domain.model.HomeTransaction
 import com.example.finup.presentation.components.FinUpCard
+import com.example.finup.presentation.components.FinanceEmptyState
 import com.example.finup.presentation.components.TextLinkButton
 import com.example.finup.presentation.theme.FinUpThemeExtras
 
@@ -27,9 +27,11 @@ fun RecentActivitySection(
     isVisible: Boolean,
     onOpenStatement: () -> Unit,
     modifier: Modifier = Modifier,
+    onTransactionClick: ((String) -> Unit)? = null,
+    onAddTransaction: (() -> Unit)? = null,
 ) {
     val colors = FinUpThemeExtras.colors
-    Column(modifier.fillMaxWidth()) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -46,20 +48,25 @@ fun RecentActivitySection(
             )
         }
 
-        FinUpCard(Modifier.fillMaxWidth()) {
-            if (transactions.isEmpty()) {
-                Text(
-                    text = "Nenhuma movimentação ainda.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.textSecondary,
-                    modifier = Modifier.padding(16.dp),
-                )
-            } else {
+        if (transactions.isEmpty()) {
+            FinanceEmptyState(
+                title = "Nenhuma movimentação ainda",
+                description = "Registre sua primeira entrada ou saída para acompanhar seu saldo.",
+                icon = Icons.AutoMirrored.Outlined.ReceiptLong,
+                actionLabel = if (onAddTransaction != null) "Nova transação" else null,
+                onAction = onAddTransaction,
+            )
+        } else {
+            FinUpCard(Modifier.fillMaxWidth()) {
                 transactions.forEachIndexed { index, transaction ->
-                    RecentTransactionItem(transaction, isVisible)
+                    RecentTransactionItem(
+                        transaction = transaction,
+                        isVisible = isVisible,
+                        onClick = onTransactionClick?.let { callback -> { callback(transaction.id) } },
+                    )
                     if (index < transactions.lastIndex) {
                         HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = 12.dp),
+                            modifier = Modifier.padding(start = 66.dp, end = 14.dp),
                             color = colors.border,
                         )
                     }

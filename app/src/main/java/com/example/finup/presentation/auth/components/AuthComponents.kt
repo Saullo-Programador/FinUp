@@ -59,7 +59,8 @@ fun AuthPasswordField(
     placeholder: String,
     modifier: Modifier = Modifier,
     error: String? = null,
-    visible: Boolean = false,
+    visible: Boolean? = null,
+    onToggleVisibility: (() -> Unit)? = null,
 ) {
     FinUpPasswordInputField(
         label = label,
@@ -70,6 +71,7 @@ fun AuthPasswordField(
         modifier = modifier,
         error = error,
         visible = visible,
+        onToggleVisibility = onToggleVisibility,
     )
 }
 
@@ -86,12 +88,12 @@ fun AuthPrimaryButton(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
-        textStyle = MaterialTheme.typography.titleSmall,
+        textStyle = MaterialTheme.typography.labelLarge,
         height = 48.dp,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(12.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = colors.hero,
-            contentColor = colors.onHero,
+            containerColor = colors.primary,
+            contentColor = colors.onPrimary,
         ),
     )
 }

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material3.DatePicker
@@ -19,7 +18,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,10 +35,11 @@ import com.example.finup.presentation.components.FinUpCard
 import com.example.finup.presentation.components.FinUpInputField
 import com.example.finup.presentation.components.FinUpMoneyInputField
 import com.example.finup.presentation.components.FinUpSelectorInputField
-import com.example.finup.presentation.components.HeaderComponents
+import com.example.finup.presentation.components.PrimaryButton
+import com.example.finup.presentation.components.ScreenHeader
 import com.example.finup.presentation.components.TextLinkButton
 import com.example.finup.presentation.goals.components.GoalIconPicker
-import com.example.finup.presentation.goals.components.PrimaryActionButton
+import com.example.finup.presentation.theme.FinUpSpacing
 import com.example.finup.presentation.theme.FinUpTheme
 import com.example.finup.presentation.theme.FinUpThemeExtras
 import com.example.finup.util.toBrl
@@ -102,12 +101,11 @@ fun NewGoalScreen(
                 .consumeWindowInsets(padding)
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(horizontal = FinUpSpacing.screenHorizontal, vertical = FinUpSpacing.sm),
+            verticalArrangement = Arrangement.spacedBy(FinUpSpacing.sectionGap),
         ) {
-            HeaderComponents(
+            ScreenHeader(
                 title = "Nova meta",
-                subtitle = "Defina quanto você quer guardar.",
                 onBack = actions.onBack,
             )
 
@@ -174,11 +172,11 @@ fun NewGoalScreen(
                 }
             }
 
-            PrimaryActionButton(
+            PrimaryButton(
                 text = "Criar meta",
-                icon = Icons.Outlined.Check,
                 onClick = actions.onSave,
                 enabled = !state.isSaving,
+                loading = state.isSaving,
             )
         }
     }

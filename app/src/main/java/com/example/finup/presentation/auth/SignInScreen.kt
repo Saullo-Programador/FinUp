@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -99,14 +100,15 @@ fun SignInScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(24.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             AuthBrandHeader(
-                title = "Bem-vindo de volta",
-                subtitle = "Entre com seu usuário e senha para acessar suas finanças offline.",
+                title = "Bem-vindo de volta!",
+                subtitle = "Entre com seu usuário e senha para acessar suas finanças.",
             )
             Spacer(Modifier.height(24.dp))
             AuthCard {
@@ -134,7 +136,7 @@ fun SignInScreen(
                     AuthSecondaryButton(text = "Entrar com biometria", onClick = onBiometricClick)
                 }
                 TextLinkButton(
-                    text = "Esqueci minha senha",
+                    text = "Esqueci a senha",
                     onClick = onForgotPassword,
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                 )

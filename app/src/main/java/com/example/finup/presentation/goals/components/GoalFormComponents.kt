@@ -35,23 +35,25 @@ fun GoalIconPicker(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
+        maxItemsInEachRow = 3,
     ) {
         options.forEach { option ->
             val isSelected = option == selected
             val (tint, container) = option.palette()
             Surface(
                 onClick = { onSelect(option) },
+                modifier = Modifier.weight(1f),
                 shape = RoundedCornerShape(14.dp),
-                color = if (isSelected) container else colors.surface,
-                border = BorderStroke(1.dp, if (isSelected) tint else colors.border),
+                color = if (isSelected) container else colors.surfaceSubtle.copy(alpha = 0.5f),
+                border = BorderStroke(if (isSelected) 1.5.dp else 1.dp, if (isSelected) tint else colors.border),
             ) {
                 Column(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Icon(option.toImageVector(), contentDescription = option.label, tint = tint, modifier = Modifier.size(20.dp))
-                    Text(option.label, style = MaterialTheme.typography.labelMedium, color = if (isSelected) tint else colors.textSecondary)
+                    Icon(option.toImageVector(), contentDescription = option.label, tint = tint, modifier = Modifier.size(22.dp))
+                    Text(option.label, style = MaterialTheme.typography.labelMedium, color = if (isSelected) tint else colors.textSecondary, maxLines = 1)
                 }
             }
         }

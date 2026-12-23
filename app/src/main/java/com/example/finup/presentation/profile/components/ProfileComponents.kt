@@ -3,25 +3,25 @@ package com.example.finup.presentation.profile.components
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -29,12 +29,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.finup.domain.model.UserProfile
 import com.example.finup.presentation.components.ButtonComponent
 import com.example.finup.presentation.components.FinUpInputField
-import com.example.finup.presentation.components.IconBadge
-import com.example.finup.presentation.components.drawWaves
+import com.example.finup.presentation.theme.FinUpRadii
+import com.example.finup.presentation.theme.FinUpSpacing
 import com.example.finup.presentation.theme.FinUpThemeExtras
 
 @Composable
@@ -44,54 +48,74 @@ fun ProfileHeroCard(
     modifier: Modifier = Modifier,
 ) {
     val colors = FinUpThemeExtras.colors
-    Box(
+    val initials = profile.name
+        .trim()
+        .split(" ")
+        .filter { it.isNotBlank() }
+        .take(2)
+        .mapNotNull { it.firstOrNull()?.uppercase() }
+        .joinToString("")
+        .ifBlank { "F" }
+
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .height(178.dp)
-            .clip(RoundedCornerShape(18.dp))
-            .background(colors.hero),
+            .heightIn(min = 152.dp)
+            .clip(RoundedCornerShape(FinUpRadii.card))
+            .background(colors.surface)
+            .padding(FinUpSpacing.cardPaddingLarge),
+        verticalArrangement = Arrangement.spacedBy(FinUpSpacing.sm),
     ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            drawWaves(colors.heroAccent)
-        }
-        Column(Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("Minha conta", style = MaterialTheme.typography.labelSmall, color = colors.textSecondary)
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .background(colors.iconBox, RoundedCornerShape(FinUpRadii.iconBox)),
+                contentAlignment = Alignment.Center,
             ) {
-                Text("MINHA CONTA", style = MaterialTheme.typography.labelSmall, color = colors.onHeroMuted)
-                IconBadge(
-                    icon = Icons.Outlined.Person,
-                    tint = colors.onHero,
-                    container = colors.onHero.copy(alpha = 0.14f),
-                    size = 40.dp,
+                Text(
+                    text = initials,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.onIconBox,
                 )
             }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 if (profile.name.isBlank()) "Seu nome" else profile.name,
-                style = MaterialTheme.typography.headlineMedium,
-                color = colors.onHero,
+                style = MaterialTheme.typography.headlineSmall,
+                color = colors.textPrimary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 if (profile.email.isBlank()) "Adicione seu e-mail" else profile.email,
                 style = MaterialTheme.typography.bodyMedium,
-                color = colors.onHeroMuted,
-            )
-            ButtonComponent(
-                text = "Editar dados",
-                onClick = onEdit,
-                modifier = Modifier.padding(top = 8.dp),
-                fillWidth = false,
-                height = 40.dp,
-                textStyle = MaterialTheme.typography.labelLarge,
-                shape = RoundedCornerShape(50),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = colors.onHero.copy(alpha = 0.14f),
-                    contentColor = colors.onHero,
-                ),
+                color = colors.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
+        ButtonComponent(
+            text = "Editar dados",
+            onClick = onEdit,
+            icon = Icons.Outlined.Edit,
+            iconSize = 16.dp,
+            fillWidth = false,
+            height = 40.dp,
+            textStyle = MaterialTheme.typography.labelLarge,
+            shape = RoundedCornerShape(FinUpRadii.button),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = colors.primary,
+                contentColor = colors.onPrimary,
+            ),
+        )
     }
 }
 
@@ -110,13 +134,18 @@ fun ProfileEditSheet(
     onSave: () -> Unit,
 ) {
     val colors = FinUpThemeExtras.colors
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = colors.surface,
+        contentColor = colors.textPrimary,
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .navigationBarsPadding()
                 .imePadding()
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text("Editar dados pessoais", style = MaterialTheme.typography.titleLarge, color = colors.textPrimary)
@@ -160,11 +189,11 @@ fun ProfileEditSheet(
                 onClick = onSave,
                 enabled = !isSaving,
                 loading = isSaving,
-                modifier = Modifier.padding(bottom = 16.dp),
-                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.padding(bottom = FinUpSpacing.md),
+                shape = RoundedCornerShape(FinUpRadii.button),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = colors.hero,
-                    contentColor = colors.onHero,
+                    containerColor = colors.primary,
+                    contentColor = colors.onPrimary,
                 ),
             )
         }

@@ -22,7 +22,7 @@ import com.example.finup.data.local.entity.UserProfileEntity
         UserProfileEntity::class,
         UserAccountEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -122,6 +122,14 @@ abstract class AppDatabase : RoomDatabase() {
                         PRIMARY KEY(id)
                     )
                     """.trimIndent()
+                )
+            }
+        }
+
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE notifications ADD COLUMN isRead INTEGER NOT NULL DEFAULT 0"
                 )
             }
         }

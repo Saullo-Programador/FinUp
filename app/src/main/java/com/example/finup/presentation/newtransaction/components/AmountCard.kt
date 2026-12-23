@@ -1,12 +1,10 @@
 package com.example.finup.presentation.newtransaction.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
@@ -14,16 +12,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.unit.dp
-import com.example.finup.presentation.components.drawWaves
+import com.example.finup.domain.model.TransactionType
+import com.example.finup.presentation.components.FinUpCard
+import com.example.finup.presentation.theme.FinUpSpacing
 import com.example.finup.presentation.theme.FinUpThemeExtras
 import com.example.finup.util.toBrl
 
@@ -35,59 +32,60 @@ fun AmountCard(
     onAmountChange: (Long) -> Unit,
     error: String?,
     modifier: Modifier = Modifier,
+    type: TransactionType = TransactionType.EXPENSE,
 ) {
     val colors = FinUpThemeExtras.colors
     val text = amountCents.toBrl()
+    val isIncome = type == TransactionType.INCOME
+    val accent = if (isIncome) colors.primary else colors.warning
 
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(colors.hero)
-            .drawBehind { drawWaves(colors.heroAccent) }
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                "VALOR DA TRANSAÇÃO",
-                style = MaterialTheme.typography.labelSmall,
-                color = colors.onHeroMuted,
-            )
-            Text(
-                "BRL",
-                style = MaterialTheme.typography.labelMedium,
-                color = colors.onHero,
-                modifier = Modifier
-                    .background(colors.onHero.copy(alpha = 0.14f), RoundedCornerShape(50))
-                    .padding(horizontal = 10.dp, vertical = 3.dp),
-            )
-        }
-
-        // Os dígitos entram pela direita, como em apps de banco.
-        BasicTextField(
-            value = TextFieldValue(text, selection = TextRange(text.length)),
-            onValueChange = { new ->
-                val digits = new.text.filter(Char::isDigit).trimStart('0').take(MAX_DIGITS)
-                onAmountChange(digits.toLongOrNull() ?: 0L)
-            },
+    FinUpCard(modifier = modifier.fillMaxWidth()) {
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .semantics { contentDescription = "Valor da transação" },
-            singleLine = true,
-            textStyle = MaterialTheme.typography.displaySmall.copy(color = colors.onHero),
-            cursorBrush = SolidColor(colors.onHero),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-        )
+                .padding(FinUpSpacing.cardPaddingLarge),
+            verticalArrangement = Arrangement.spacedBy(FinUpSpacing.xxs),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "Valor",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary,
+                )
+                Text(
+                    if (isIncome) "Receita · BRL" else "Gasto · BRL",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = accent,
+                )
+            }
 
-        Text(
-            text = error ?: "Digite o valor em reais",
-            style = MaterialTheme.typography.labelMedium,
-            color = if (error != null) colors.heroAccent else colors.onHeroMuted,
-        )
+            BasicTextField(
+                value = TextFieldValue(text, selection = TextRange(text.length)),
+                onValueChange = { new ->
+                    val digits = new.text.filter(Char::isDigit).trimStart('0').take(MAX_DIGITS)
+                    onAmountChange(digits.toLongOrNull() ?: 0L)
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { contentDescription = "Valor da transação" },
+                singleLine = true,
+                textStyle = MaterialTheme.typography.displayMedium.copy(
+                    color = if (isIncome) colors.primary else colors.textPrimary,
+                    fontFeatureSettings = "tnum",
+                ),
+                cursorBrush = SolidColor(colors.primary),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+            )
+
+            Text(
+                text = error ?: "Digite o valor em reais",
+                style = MaterialTheme.typography.labelSmall,
+                color = if (error != null) colors.warning else colors.textSecondary,
+            )
+        }
     }
 }

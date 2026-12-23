@@ -12,6 +12,10 @@ interface NotificationRepository {
 
     suspend fun save(notification: AppNotification)
 
+    suspend fun markAsRead(id: String)
+
+    suspend fun markAllAsRead()
+
     suspend fun remove(id: String)
 
     suspend fun clear()

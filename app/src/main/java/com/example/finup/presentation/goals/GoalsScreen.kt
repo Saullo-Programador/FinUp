@@ -1,5 +1,6 @@
 package com.example.finup.presentation.goals
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -7,14 +8,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.StarBorder
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -23,16 +21,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.ui.tooling.preview.Preview
 import com.example.finup.domain.model.Goal
 import com.example.finup.domain.model.GoalIcon
 import com.example.finup.presentation.components.FinUpBottomBar
+import com.example.finup.presentation.components.FinUpCard
 import com.example.finup.presentation.components.FinUpDestination
-import com.example.finup.presentation.components.IconBadge
+import com.example.finup.presentation.components.FtIconBox
+import com.example.finup.presentation.components.ProgressLine
 import com.example.finup.presentation.goals.components.GoalCard
+import com.example.finup.presentation.theme.FinUpRadii
+import com.example.finup.presentation.theme.FinUpSpacing
 import com.example.finup.presentation.theme.FinUpTheme
 import com.example.finup.presentation.theme.FinUpThemeExtras
 import com.example.finup.util.toBrl
@@ -43,7 +46,7 @@ fun GoalsRoute(
     onAddTransaction: () -> Unit,
     onNewGoal: () -> Unit,
     onNavigateHome: () -> Unit,
-    onNavigateStatement: () -> Unit,
+    onNavigateStats: () -> Unit,
     onNavigateSettings: () -> Unit,
     viewModel: GoalsViewModel = hiltViewModel(),
 ) {
@@ -53,7 +56,7 @@ fun GoalsRoute(
         onNewGoal = onNewGoal,
         onAddTransaction = onAddTransaction,
         onNavigateHome = onNavigateHome,
-        onNavigateStatement = onNavigateStatement,
+        onNavigateStats = onNavigateStats,
         onNavigateSettings = onNavigateSettings,
     )
 }
@@ -64,11 +67,15 @@ fun GoalsScreen(
     onNewGoal: () -> Unit,
     onAddTransaction: () -> Unit,
     onNavigateHome: () -> Unit,
-    onNavigateStatement: () -> Unit,
+    onNavigateStats: () -> Unit,
     onNavigateSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = FinUpThemeExtras.colors
+    val totalTarget = state.goals.sumOf { it.targetCents }
+    val totalProgress = if (totalTarget > 0L) (state.totalSavedCents.toFloat() / totalTarget).coerceIn(0f, 1f) else 0f
+    val totalPercent = (totalProgress * 100).toInt()
+
     Scaffold(
         modifier = modifier,
         containerColor = colors.background,
@@ -78,9 +85,9 @@ fun GoalsScreen(
                 onSelect = {
                     when (it) {
                         FinUpDestination.HOME -> onNavigateHome()
-                        FinUpDestination.STATEMENT -> onNavigateStatement()
+                        FinUpDestination.STATS -> onNavigateStats()
                         FinUpDestination.GOALS -> Unit
-                        FinUpDestination.PROFILE -> onNavigateSettings()
+                        FinUpDestination.MORE -> onNavigateSettings()
                     }
                 },
                 onAddClick = onAddTransaction,
@@ -89,148 +96,109 @@ fun GoalsScreen(
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(
+                start = FinUpSpacing.screenHorizontal,
+                top = FinUpSpacing.md,
+                end = FinUpSpacing.screenHorizontal,
+                bottom = FinUpSpacing.xl,
+            ),
+            verticalArrangement = Arrangement.spacedBy(FinUpSpacing.sectionGap),
         ) {
             item(key = "header") {
-                Text("Metas", style = MaterialTheme.typography.headlineMedium, color = colors.textPrimary)
-                Text(
-                    "Acompanhe seus próximos objetivos.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.textSecondary,
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        "Metas",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = colors.textPrimary,
+                    )
+                    Text(
+                        "Acompanhe seus objetivos financeiros.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textSecondary,
+                    )
+                }
             }
+
             item(key = "total") {
-                val count = state.goals.size
-                Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = colors.hero,
-                    contentColor = colors.onHero,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Row(
-                        modifier = Modifier.padding(16.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
+                FinUpCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier.padding(FinUpSpacing.cardPaddingLarge),
+                        verticalArrangement = Arrangement.spacedBy(FinUpSpacing.sm),
                     ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text("TOTAL GUARDADO", style = MaterialTheme.typography.labelSmall, color = colors.onHeroMuted)
-                            Text(state.totalSavedCents.toBrl(), style = MaterialTheme.typography.headlineMedium)
-                            Text(
-                                if (count == 1) "Em 1 meta ativa" else "Em $count metas ativas",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = colors.onHeroMuted,
-                            )
-                        }
-                        IconBadge(icon = Icons.Outlined.StarBorder, tint = colors.onHero, container = colors.onHero.copy(alpha = 0.14f), size = 40.dp)
+                        Text(
+                            "Total guardado",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.textSecondary,
+                        )
+                        Text(
+                            state.totalSavedCents.toBrl(),
+                            style = MaterialTheme.typography.displayMedium.copy(fontFeatureSettings = "tnum"),
+                            color = colors.primary,
+                        )
+                        ProgressLine(
+                            label = "Guardado: ${state.totalSavedCents.toBrl()} / ${totalTarget.toBrl()}",
+                            percent = totalPercent,
+                            progress = totalProgress,
+                        )
                     }
                 }
             }
-            item(key = "section") {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text("Minhas metas", style = MaterialTheme.typography.titleLarge, color = colors.textPrimary)
-                    NewGoalButton(onClick = onNewGoal)
-                }
-            }
-            if (state.goals.isEmpty() && !state.isLoading) {
-                item(key = "empty") {
-                    Text(
-                        "Você ainda não tem metas. Crie a primeira para começar a guardar.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.textSecondary,
-                        modifier = Modifier.padding(vertical = 8.dp),
-                    )
-                }
-            } else {
-                items(state.goals, key = { it.id }) { goal -> GoalCard(goal) }
-            }
-        }
-    }
-}
 
-@Composable
-private fun NewGoalButton(onClick: () -> Unit) {
-    val colors = FinUpThemeExtras.colors
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(50),
-        color = colors.chip,
-        contentColor = colors.brand,
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(Icons.Outlined.Add, null, Modifier.size(14.dp))
-            Text("Nova meta", style = MaterialTheme.typography.labelLarge)
+            items(state.goals, key = { it.id }) { goal ->
+                GoalCard(goal)
+            }
+
+            // Card vazio "Adicionar meta" seguindo o padrão do redesign
+            item(key = "add-goal") {
+                Surface(
+                    onClick = onNewGoal,
+                    shape = RoundedCornerShape(FinUpRadii.card),
+                    color = colors.surface,
+                    border = BorderStroke(1.dp, colors.surfaceVariant),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(FinUpSpacing.cardPadding),
+                        horizontalArrangement = Arrangement.spacedBy(FinUpSpacing.sm),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        FtIconBox(
+                            icon = Icons.Outlined.Add,
+                            containerColor = colors.chip,
+                            contentColor = colors.primary,
+                            contentDescription = "Adicionar meta",
+                        )
+                        Column {
+                            Text(
+                                "Adicionar meta",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.primary,
+                            )
+                            Text(
+                                "Defina um novo objetivo e acompanhe o progresso.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.textSecondary,
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }
 
 private val sampleGoals = listOf(
-    Goal(
-        id = "1",
-        name = "Reserva de emergência",
-        icon = GoalIcon.SHIELD,
-        deadline = LocalDate.of(2026, 12, 31),
-        savedCents = 250000L,
-        targetCents = 1000000L,
-    ),
-    Goal(
-        id = "2",
-        name = "Viagem de férias",
-        icon = GoalIcon.TRAVEL,
-        deadline = LocalDate.of(2027, 7, 15),
-        savedCents = 450000L,
-        targetCents = 500000L,
-    ),
-    Goal(
-        id = "3",
-        name = "Notebook novo",
-        icon = GoalIcon.LAPTOP,
-        deadline = null,
-        savedCents = 150000L,
-        targetCents = 800000L,
-    ),
+    Goal("1", "Reserva de emergência", GoalIcon.SHIELD, LocalDate.of(2026, 12, 31), 250000L, 1000000L),
+    Goal("2", "Viagem de férias", GoalIcon.TRAVEL, LocalDate.of(2027, 7, 15), 450000L, 500000L),
 )
 
-@Preview(name = "Claro", widthDp = 360, heightDp = 800)
+@Preview(name = "Goals Escuro", widthDp = 375, heightDp = 812)
 @Composable
-private fun GoalsScreenLightPreview() {
-    FinUpTheme(darkTheme = false) {
-        GoalsScreen(
-            state = GoalsUiState(
-                isLoading = false,
-                goals = sampleGoals,
-            ),
-            onNewGoal = {},
-            onAddTransaction = {},
-            onNavigateHome = {},
-            onNavigateStatement = {},
-            onNavigateSettings = {},
-        )
-    }
-}
-
-@Preview(name = "Escuro", widthDp = 360, heightDp = 800)
-@Composable
-private fun GoalsScreenDarkPreview() {
+private fun GoalsDarkPreview() {
     FinUpTheme(darkTheme = true) {
-        GoalsScreen(
-            state = GoalsUiState(
-                isLoading = false,
-                goals = sampleGoals,
-            ),
-            onNewGoal = {},
-            onAddTransaction = {},
-            onNavigateHome = {},
-            onNavigateStatement = {},
-            onNavigateSettings = {},
-        )
+        GoalsScreen(GoalsUiState(isLoading = false, goals = sampleGoals), {}, {}, {}, {}, {})
     }
 }

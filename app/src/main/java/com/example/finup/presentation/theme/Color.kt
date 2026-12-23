@@ -3,67 +3,49 @@ package com.example.finup.presentation.theme
 import androidx.compose.ui.graphics.Color
 
 /**
- * Paleta do FinUp — tema roxo.
- *
- * Os valores abaixo são os tokens brutos da marca. As combinações de papéis
- * do Material 3 (colorScheme) ficam em Theme.kt.
+ * Tokens brutos de cor do FinUp — base Fintrack (tema escuro + roxo).
+ * Os papéis do Material 3 ficam em Theme.kt e os tokens semânticos em FinUpColors.kt.
  */
 
-// ---------------------------------------------------------------- Roxo (primário)
-val FinGreen10 = Color(0xFF21005D)
-val FinGreen30 = Color(0xFF4F378B)
-val FinGreen40 = Color(0xFF6750A4)
-val FinGreen80 = Color(0xFFD0BCFF)
-val FinGreen90 = Color(0xFFEADDFF)
+// --------------------------------------------------------- Tema Escuro (referência Fintrack)
+val FtDarkBackground = Color(0xFF141414)
+val FtDarkSurface = Color(0xFF262626)
+val FtDarkSurfaceVariant = Color(0xFF3A3A3A)
+val FtDarkPrimary = Color(0xFFA78BFA)
+val FtDarkOnPrimary = Color(0xFF141414)
+val FtDarkTextPrimary = Color(0xFFF5F5F5)
+val FtDarkTextSecondary = Color(0xFF9A9A9A)
+val FtDarkIconBox = Color(0xFFF5F5F5)
+val FtDarkOnIconBox = Color(0xFF141414)
+val FtDarkWarning = Color(0xFFF26419)
+val FtDarkInfo = Color(0xFF468EF3)
 
-// ------------------------------------------------------------------- Violeta (secundário)
-val FinTeal10 = Color(0xFF1D192B)
-val FinTeal30 = Color(0xFF4A4458)
-val FinTeal40 = Color(0xFF625B71)
-val FinTeal80 = Color(0xFFCCC2DC)
-val FinTeal90 = Color(0xFFE8DEF8)
+// --------------------------------------------------------- Tema Claro (derivado)
+val FtLightBackground = Color(0xFFF5F5F8)
+val FtLightSurface = Color(0xFFFFFFFF)
+val FtLightSurfaceVariant = Color(0xFFE5E4EC)
+val FtLightPrimary = Color(0xFF6D28D9)
+val FtLightOnPrimary = Color(0xFFFFFFFF)
+val FtLightTextPrimary = Color(0xFF17161C)
+val FtLightTextSecondary = Color(0xFF5F5D6B)
+val FtLightIconBox = Color(0xFFEDE9FE)
+val FtLightOnIconBox = Color(0xFF4C1D95)
+val FtLightWarning = Color(0xFFC2470A)
+val FtLightInfo = Color(0xFF1D5FD1)
 
-// ------------------------------------------------------------------- Dourado (terciário/destaque)
-val FinGold10 = Color(0xFF251A00)
-val FinGold30 = Color(0xFF5C4500)
-val FinGold40 = Color(0xFF775A00)
-val FinGold80 = Color(0xFFE9C349)
-val FinGold90 = Color(0xFFFFDF9B)
+// --------------------------------------------------------- Aliases de compatibilidade
+val FinGreen10 = Color(0xFF141414)
+val FinGreen30 = FtLightPrimary
+val FinGreen40 = FtLightPrimary
+val FinGreen80 = FtDarkPrimary
+val FinGreen90 = FtLightIconBox
 
-// -------------------------------------------------------------------- Vermelho (erro/despesa)
-val FinRed10 = Color(0xFF410002)
-val FinRed30 = Color(0xFF93000A)
-val FinRed40 = Color(0xFFBA1A1A)
-val FinRed80 = Color(0xFFFFB4AB)
-val FinRed90 = Color(0xFFFFDAD6)
+val FinRed40 = FtLightWarning
+val FinRed80 = FtDarkWarning
+val FinRed90 = Color(0xFFFEE8DC)
 
-// -------------------------------------------------------------- Neutros
+val FinGold40 = FtLightWarning
+val FinGold80 = FtDarkWarning
+
 val FinNeutral0 = Color(0xFF000000)
-val FinNeutral6 = Color(0xFF141218)
-val FinNeutral10 = Color(0xFF1D1B20)
-val FinNeutral20 = Color(0xFF322F35)
-val FinNeutral90 = Color(0xFFE6E0E9)
-val FinNeutral95 = Color(0xFFF5EFF7)
-val FinNeutral99 = Color(0xFFFFFBFF)
 val FinNeutral100 = Color(0xFFFFFFFF)
-val FinNeutralVariant30 = Color(0xFF49454F)
-val FinNeutralVariant50 = Color(0xFF79747E)
-val FinNeutralVariant60 = Color(0xFF938F99)
-val FinNeutralVariant80 = Color(0xFFCAC4D0)
-val FinNeutralVariant90 = Color(0xFFE7E0EC)
-
-// ------------------------------------------------------- Superfícies escuras
-val FinDarkSurface = Color(0xFF141218)
-val FinDarkSurfaceContainerLow = Color(0xFF1D1B20)
-val FinDarkSurfaceContainer = Color(0xFF211F26)
-val FinDarkSurfaceContainerHigh = Color(0xFF2B2930)
-val FinDarkSurfaceContainerHighest = Color(0xFF36343B)
-val FinDarkSurfaceBright = Color(0xFF3B383E)
-
-// ------------------------------------------------ Superfícies claras
-val FinLightSurface = Color(0xFFFEF7FF)
-val FinLightSurfaceContainerLow = Color(0xFFF7F2FA)
-val FinLightSurfaceContainer = Color(0xFFF3EDF7)
-val FinLightSurfaceContainerHigh = Color(0xFFECE6F0)
-val FinLightSurfaceContainerHighest = Color(0xFFE6E0E9)
-val FinLightSurfaceDim = Color(0xFFDED8E1)

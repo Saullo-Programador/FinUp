@@ -3,13 +3,18 @@ package com.example.finup.presentation.navigation
 import android.net.Uri
 import android.os.Build
 import androidx.annotation.RequiresApi
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
-import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.finup.presentation.auth.ForgotPasswordRoute
 import com.example.finup.presentation.auth.SignInRoute
 import com.example.finup.presentation.auth.SignUpRoute
@@ -23,6 +28,10 @@ import com.example.finup.presentation.profile.ProfileRoute
 import com.example.finup.presentation.settings.SettingsRoute
 import com.example.finup.presentation.splash.SplashRoute
 import com.example.finup.presentation.statement.StatementScreen
+import com.example.finup.presentation.statistics.StatisticsRoute
+import com.example.finup.presentation.accountdetail.AccountDetailRoute
+import com.example.finup.presentation.categoryexpenses.CategoryExpensesRoute
+import com.example.finup.presentation.monthlybudget.MonthlyBudgetRoute
 
 object Routes {
     const val SPLASH = "splash"
@@ -30,6 +39,7 @@ object Routes {
     const val SIGN_UP = "sign_up"
     const val FORGOT_PASSWORD = "forgot_password"
     const val HOME = "home"
+    const val STATISTICS = "statistics"
     const val NEW_TRANSACTION = "new_transaction"
     const val EDIT_TRANSACTION = "edit_transaction/{transactionId}"
     const val NOTIFICATIONS = "notifications"
@@ -39,11 +49,17 @@ object Routes {
     const val NEW_GOAL = "new_goal"
     const val SETTINGS = "settings"
     const val PROFILE = "profile"
+    const val ACCOUNT_DETAIL = "account_detail/{bankName}"
+    const val CATEGORY_EXPENSES = "category_expenses"
+    const val MONTHLY_BUDGET = "monthly_budget"
 }
 
 /** Codifica o id da transação porque ele pode conter caracteres como `|` e `:`. */
 fun editTransactionRoute(transactionId: String): String =
     Routes.EDIT_TRANSACTION.replace("{transactionId}", Uri.encode(transactionId))
+
+fun accountDetailRoute(bankName: String): String =
+    Routes.ACCOUNT_DETAIL.replace("{bankName}", Uri.encode(bankName))
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -51,11 +67,24 @@ fun AppNavigation(
     isDarkTheme: Boolean,
     onToggleTheme: () -> Unit,
     onSetTheme: (Boolean) -> Unit,
-    navController: NavHostController = rememberNavController()
+    onSetThemePreference: (Boolean?) -> Unit = { value -> value?.let(onSetTheme) },
+    navController: NavHostController = rememberNavController(),
 ) {
     NavHost(
         navController = navController,
-        startDestination = Routes.SPLASH
+        startDestination = Routes.SPLASH,
+        enterTransition = {
+            fadeIn(animationSpec = tween(220)) + slideInHorizontally(tween(220)) { it / 18 }
+        },
+        exitTransition = {
+            fadeOut(animationSpec = tween(180))
+        },
+        popEnterTransition = {
+            fadeIn(animationSpec = tween(220))
+        },
+        popExitTransition = {
+            fadeOut(animationSpec = tween(180)) + slideOutHorizontally(tween(220)) { it / 18 }
+        },
     ) {
         composable(Routes.SPLASH) {
             SplashRoute(
@@ -96,8 +125,26 @@ fun AppNavigation(
                 onToggleTheme = onToggleTheme,
                 onAddTransaction = { navController.navigate(Routes.NEW_TRANSACTION) },
                 onOpenStatement = { navController.navigate(Routes.STATEMENT) },
-                onOpenGoals = { navController.navigate(Routes.GOALS) },
-                onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                onOpenStats = { navController.navigateTab(Routes.STATISTICS) },
+                onOpenGoals = { navController.navigateTab(Routes.GOALS) },
+                onOpenSettings = { navController.navigateTab(Routes.SETTINGS) },
+                onOpenNotifications = { navController.navigate(Routes.NOTIFICATIONS) },
+                onOpenBanks = { navController.navigate(Routes.BANKS) },
+                onOpenProfile = { navController.navigate(Routes.PROFILE) },
+                onEditTransaction = { id -> navController.navigate(editTransactionRoute(id)) },
+            )
+        }
+
+        composable(Routes.STATISTICS) {
+            StatisticsRoute(
+                isDarkTheme = isDarkTheme,
+                onToggleTheme = onToggleTheme,
+                onAddTransaction = { navController.navigate(Routes.NEW_TRANSACTION) },
+                onNavigateHome = { navController.navigateHome() },
+                onNavigateGoals = { navController.navigateTab(Routes.GOALS) },
+                onNavigateSettings = { navController.navigateTab(Routes.SETTINGS) },
+                onOpenNotifications = { navController.navigate(Routes.NOTIFICATIONS) },
+                onOpenStatement = { navController.navigate(Routes.STATEMENT) },
             )
         }
 
@@ -119,6 +166,7 @@ fun AppNavigation(
 
         composable(Routes.NOTIFICATIONS) {
             NotificationsScreen(
+                onBack = { navController.popBackStack() },
                 onOpenBanks = { navController.navigate(Routes.BANKS) },
                 onOpenStatement = { navController.navigate(Routes.STATEMENT) }
             )
@@ -126,7 +174,18 @@ fun AppNavigation(
 
         composable(Routes.BANKS) {
             BanksScreen(
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onAccountClick = { bankName -> navController.navigate(accountDetailRoute(bankName)) },
+            )
+        }
+
+        composable(
+            route = Routes.ACCOUNT_DETAIL,
+            arguments = listOf(navArgument("bankName") { type = NavType.StringType }),
+        ) { backStackEntry ->
+            AccountDetailRoute(
+                onBack = { navController.popBackStack() },
+                onEditTransaction = { id -> navController.navigate(editTransactionRoute(id)) },
             )
         }
 
@@ -134,6 +193,11 @@ fun AppNavigation(
             StatementScreen(
                 onBack = { navController.popBackStack() },
                 onEditTransaction = { id -> navController.navigate(editTransactionRoute(id)) },
+                onAddTransaction = { navController.navigate(Routes.NEW_TRANSACTION) },
+                onNavigateHome = { navController.navigateHome() },
+                onNavigateStats = { navController.navigateTab(Routes.STATISTICS) },
+                onNavigateGoals = { navController.navigateTab(Routes.GOALS) },
+                onNavigateSettings = { navController.navigateTab(Routes.SETTINGS) },
             )
         }
 
@@ -142,8 +206,8 @@ fun AppNavigation(
                 onAddTransaction = { navController.navigate(Routes.NEW_TRANSACTION) },
                 onNewGoal = { navController.navigate(Routes.NEW_GOAL) },
                 onNavigateHome = { navController.navigateHome() },
-                onNavigateStatement = { navController.navigate(Routes.STATEMENT) },
-                onNavigateSettings = { navController.navigate(Routes.SETTINGS) },
+                onNavigateStats = { navController.navigateTab(Routes.STATISTICS) },
+                onNavigateSettings = { navController.navigateTab(Routes.SETTINGS) },
             )
         }
 
@@ -156,14 +220,17 @@ fun AppNavigation(
         composable(Routes.SETTINGS) {
             SettingsRoute(
                 isDarkTheme = isDarkTheme,
-                onDarkThemeChange = onSetTheme,
+                onThemePreferenceChange = onSetThemePreference,
                 onOpenProfile = { navController.navigate(Routes.PROFILE) },
+                onOpenBanks = { navController.navigate(Routes.BANKS) },
+                onOpenStatement = { navController.navigate(Routes.STATEMENT) },
                 onOpenNotifications = { navController.navigate(Routes.NOTIFICATIONS) },
+                onOpenCategoryExpenses = { navController.navigate(Routes.CATEGORY_EXPENSES) },
+                onOpenMonthlyBudget = { navController.navigate(Routes.MONTHLY_BUDGET) },
                 onAddTransaction = { navController.navigate(Routes.NEW_TRANSACTION) },
                 onNavigateHome = { navController.navigateHome() },
-                onNavigateStatement = { navController.navigate(Routes.STATEMENT) },
-                onNavigateGoals = { navController.navigate(Routes.GOALS) },
-                onBack = { navController.navigateHome() },
+                onNavigateStats = { navController.navigateTab(Routes.STATISTICS) },
+                onNavigateGoals = { navController.navigateTab(Routes.GOALS) },
                 onLogout = { navController.navigateAndClear(Routes.SIGN_IN) },
                 onResetData = { navController.navigateAndClear(Routes.SIGN_UP) },
             )
@@ -176,6 +243,14 @@ fun AppNavigation(
                 onOpenNotifications = { navController.navigate(Routes.NOTIFICATIONS) },
             )
         }
+
+        composable(Routes.CATEGORY_EXPENSES) {
+            CategoryExpensesRoute(onBack = { navController.popBackStack() })
+        }
+
+        composable(Routes.MONTHLY_BUDGET) {
+            MonthlyBudgetRoute(onBack = { navController.popBackStack() })
+        }
     }
 }
 
@@ -183,6 +258,14 @@ private fun NavHostController.navigateHome() {
     navigate(Routes.HOME) {
         popUpTo(Routes.HOME) { inclusive = false }
         launchSingleTop = true
+    }
+}
+
+private fun NavHostController.navigateTab(route: String) {
+    navigate(route) {
+        popUpTo(Routes.HOME) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
     }
 }
 

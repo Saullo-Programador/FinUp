@@ -57,17 +57,8 @@ fun ResetDataDialog(
                     icon = Icons.Outlined.Lock,
                     error = error,
                     visible = passwordVisible,
+                    onToggleVisibility = onTogglePasswordVisible,
                 )
-                Row(
-                    modifier = Modifier.padding(top = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    TextLinkButton(
-                        text = if (passwordVisible) "Ocultar senha" else "Mostrar senha",
-                        onClick = onTogglePasswordVisible,
-                        color = colors.brand,
-                    )
-                }
             }
         },
         confirmButton = {

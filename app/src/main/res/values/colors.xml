@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Marca FinUp: verde esmeralda (dinheiro/crescimento) e dourado (destaque) -->
-    <color name="fin_primary">#FF006C4C</color>
-    <color name="fin_primary_dark">#FF5BDBA9</color>
-    <color name="fin_tertiary">#FF775A00</color>
-    <color name="fin_tertiary_dark">#FFE9C349</color>
+    <!-- Marca FinUp: roxo (redesign Fintrack) -->
+    <color name="fin_primary">#FF6D28D9</color>
+    <color name="fin_primary_dark">#FFA78BFA</color>
+    <color name="fin_tertiary">#FFC2470A</color>
+    <color name="fin_tertiary_dark">#FFF26419</color>
 
     <!-- Fundos de janela (splash antes do Compose assumir) -->
-    <color name="fin_window_background">#FFF7FAF7</color>
-    <color name="fin_window_background_dark">#FF0E1512</color>
+    <color name="fin_window_background">#FFF5F5F8</color>
+    <color name="fin_window_background_dark">#FF141414</color>
 
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>

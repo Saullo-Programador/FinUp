@@ -22,7 +22,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.finup.domain.model.UserProfile
 import com.example.finup.presentation.components.FinUpListRow
 import com.example.finup.presentation.components.FinUpListSection
-import com.example.finup.presentation.components.HeaderComponents
+import com.example.finup.presentation.components.ScreenHeader
+import com.example.finup.presentation.theme.FinUpSpacing
 import com.example.finup.presentation.profile.components.ProfileEditSheet
 import com.example.finup.presentation.profile.components.ProfileHeroCard
 import com.example.finup.presentation.theme.FinUpTheme
@@ -78,13 +79,12 @@ fun ProfileScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(horizontal = FinUpSpacing.screenHorizontal, vertical = FinUpSpacing.sm),
+            verticalArrangement = Arrangement.spacedBy(FinUpSpacing.sectionGap),
         ) {
-            HeaderComponents(
+            ScreenHeader(
                 onBack = actions.onBack,
                 title = "Perfil",
-                subtitle = "Configurações / Perfil",
             )
 
             ProfileHeroCard(profile = state.profile, onEdit = actions.onEditProfile)

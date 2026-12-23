@@ -1,5 +1,10 @@
 package com.example.finup.presentation.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -9,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -22,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -102,26 +109,39 @@ fun FinUpListRow(
     }
 }
 
-/** Switch apenas visual: o clique é feito pela linha inteira. */
+/** Switch animado apenas visual: o clique é feito pela linha inteira. */
 @Composable
 fun FinUpVisualSwitch(checked: Boolean, modifier: Modifier = Modifier) {
     val colors = FinUpThemeExtras.colors
+    val trackColor by animateColorAsState(
+        targetValue = if (checked) colors.brand else colors.border,
+        animationSpec = tween(200),
+        label = "switchTrack",
+    )
+    val thumbColor by animateColorAsState(
+        targetValue = if (checked) colors.onBrand else colors.surface,
+        animationSpec = tween(200),
+        label = "switchThumb",
+    )
+    val thumbOffset by animateDpAsState(
+        targetValue = if (checked) 20.dp else 0.dp,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "switchOffset",
+    )
     Box(
         modifier = modifier
-            .size(width = 46.dp, height = 26.dp)
-            .background(
-                if (checked) colors.brand else colors.border,
-                RoundedCornerShape(50),
-            )
+            .size(width = 48.dp, height = 28.dp)
+            .background(trackColor, RoundedCornerShape(50))
             .padding(3.dp),
-        contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart,
+        contentAlignment = Alignment.CenterStart,
     ) {
         Box(
             Modifier
-                .size(20.dp)
-                .background(if (checked) colors.onBrand else colors.surface, CircleShape)
+                .offset(x = thumbOffset)
+                .size(22.dp)
+                .background(thumbColor, CircleShape)
                 .then(
-                    if (checked) Modifier else Modifier.border(1.dp, colors.textSecondary, CircleShape)
+                    if (checked) Modifier else Modifier.border(1.dp, colors.textSecondary.copy(alpha = 0.5f), CircleShape)
                 )
         )
     }
@@ -145,26 +165,33 @@ fun FinUpSecurityBanner(modifier: Modifier = Modifier) {
     val colors = FinUpThemeExtras.colors
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(16.dp),
         color = colors.incomeContainer,
-        border = BorderStroke(1.dp, colors.border),
+        border = BorderStroke(1.dp, colors.income.copy(alpha = 0.25f)),
     ) {
         Row(
-            Modifier.padding(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            Modifier.padding(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                Icons.Outlined.VerifiedUser,
-                contentDescription = null,
+            IconBadge(
+                icon = Icons.Outlined.VerifiedUser,
                 tint = colors.income,
-                modifier = Modifier.size(18.dp),
+                container = colors.surface.copy(alpha = 0.65f),
+                size = 34.dp,
             )
-            Text(
-                "Mantenha o acesso à sua conta protegido.",
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.textPrimary,
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                Text(
+                    "Dados protegidos no dispositivo",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = colors.textPrimary,
+                )
+                Text(
+                    "Mantenha o acesso à sua conta protegido com biometria e senha forte.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary,
+                )
+            }
         }
     }
 }

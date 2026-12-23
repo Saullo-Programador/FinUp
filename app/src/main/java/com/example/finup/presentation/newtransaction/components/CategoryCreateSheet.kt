@@ -41,7 +41,9 @@ import androidx.compose.ui.unit.dp
 import com.example.finup.domain.model.CategoryIconKey
 import com.example.finup.domain.model.CategoryPalette
 import com.example.finup.domain.model.TransactionType
-import com.example.finup.presentation.components.ButtonComponent
+import com.example.finup.presentation.components.PrimaryButton
+import com.example.finup.presentation.theme.FinUpCategoryColors
+import com.example.finup.presentation.theme.FinUpSpacing
 import com.example.finup.presentation.components.FinUpInputField
 import com.example.finup.presentation.components.icon
 import com.example.finup.presentation.newtransaction.NewCategoryDraft
@@ -50,14 +52,11 @@ import com.example.finup.presentation.theme.FinUpThemeExtras
 private data class CategoryColorOption(val hex: String, val color: Color)
 
 private val categoryColorOptions = listOf(
-    CategoryColorOption(CategoryPalette.GREEN, Color(0xFF006C4C)),
-    CategoryColorOption(CategoryPalette.TEAL, Color(0xFF4B635A)),
-    CategoryColorOption(CategoryPalette.GOLD, Color(0xFF775A00)),
-    CategoryColorOption(CategoryPalette.RED, Color(0xFFBA1A1A)),
-    CategoryColorOption(CategoryPalette.PURPLE, Color(0xFF7A4E9E)),
-    CategoryColorOption(CategoryPalette.ORANGE, Color(0xFFB0661F)),
-    CategoryColorOption(CategoryPalette.BLUE, Color(0xFF3F6B8F)),
-    CategoryColorOption(CategoryPalette.PINK, Color(0xFFB0577C)),
+    CategoryColorOption("#E63B1F", FinUpCategoryColors.Red),
+    CategoryColorOption("#F26419", FinUpCategoryColors.Orange),
+    CategoryColorOption("#10A800", FinUpCategoryColors.Green),
+    CategoryColorOption("#12A8C4", FinUpCategoryColors.Cyan),
+    CategoryColorOption("#E8489B", FinUpCategoryColors.Pink),
 )
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -117,7 +116,10 @@ fun CategoryCreateSheet(
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Ícone", style = MaterialTheme.typography.labelLarge, color = colors.textPrimary)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     CategoryIconKey.entries.forEach { key ->
                         val selected = key == draft.iconKey
                         Surface(
@@ -145,7 +147,10 @@ fun CategoryCreateSheet(
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Cor", style = MaterialTheme.typography.labelLarge, color = colors.textPrimary)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
                     categoryColorOptions.forEach { option ->
                         val selected = option.hex.equals(draft.colorHex, ignoreCase = true)
                         Box(
@@ -179,17 +184,11 @@ fun CategoryCreateSheet(
                 TypeSelector(selected = draft.type, onSelect = onTypeChange)
             }
 
-            ButtonComponent(
+            PrimaryButton(
                 text = if (draft.isSaving) "Criando..." else "Criar categoria",
                 onClick = onCreate,
                 enabled = !draft.isSaving,
                 loading = draft.isSaving,
-                shape = RoundedCornerShape(14.dp),
-                textStyle = MaterialTheme.typography.titleSmall,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = colors.hero,
-                    contentColor = colors.onHero,
-                ),
             )
 
             Box(Modifier.fillMaxWidth().navigationBarsPadding())

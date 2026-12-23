@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.finup.domain.usecase.ClearNotificationsUseCase
 import com.example.finup.domain.usecase.GetNotificationsUseCase
+import com.example.finup.domain.usecase.MarkNotificationsReadUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
@@ -15,7 +16,8 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class NotificationsViewModel @Inject constructor(
     getNotificationsUseCase: GetNotificationsUseCase,
-    private val clearNotificationsUseCase: ClearNotificationsUseCase
+    private val clearNotificationsUseCase: ClearNotificationsUseCase,
+    private val markNotificationsReadUseCase: MarkNotificationsReadUseCase,
 ) : ViewModel() {
 
     val uiState: StateFlow<NotificationsUiState> = getNotificationsUseCase()
@@ -28,9 +30,15 @@ class NotificationsViewModel @Inject constructor(
             initialValue = NotificationsUiState()
         )
 
+    fun markAsRead(id: String) {
+        viewModelScope.launch { markNotificationsReadUseCase.markOne(id) }
+    }
+
+    fun markAllAsRead() {
+        viewModelScope.launch { markNotificationsReadUseCase.markAll() }
+    }
+
     fun clearHistory() {
-        viewModelScope.launch {
-            clearNotificationsUseCase()
-        }
+        viewModelScope.launch { clearNotificationsUseCase() }
     }
 }

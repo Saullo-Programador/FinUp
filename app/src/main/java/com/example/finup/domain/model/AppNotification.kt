@@ -16,5 +16,6 @@ data class AppNotification(
     val bankName: String,
     val title: String,
     val content: String,
-    val timestamp: Long
+    val timestamp: Long,
+    val isRead: Boolean = false,
 )
