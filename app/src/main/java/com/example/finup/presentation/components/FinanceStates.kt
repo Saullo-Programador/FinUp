@@ -30,39 +30,41 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.finup.presentation.theme.FinUpTheme
+import com.example.finup.presentation.theme.FinUpThemeExtras
 
 @Composable
 fun FinanceEmptyState(
     title: String,
     description: String,
     modifier: Modifier = Modifier,
+    icon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Outlined.Inbox,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null
 ) {
+    val colors = FinUpThemeExtras.colors
     FinUpCard(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        ),
+        colors = CardDefaults.cardColors(containerColor = colors.surface),
+        border = BorderStroke(1.dp, colors.border),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(24.dp),
+                .padding(horizontal = 24.dp, vertical = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Surface(
-                modifier = Modifier.size(64.dp),
+                modifier = Modifier.size(60.dp),
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
+                color = colors.chip,
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        imageVector = Icons.Outlined.Inbox,
+                        imageVector = icon,
                         contentDescription = null,
-                        modifier = Modifier.size(32.dp),
-                        tint = MaterialTheme.colorScheme.primary
+                        modifier = Modifier.size(28.dp),
+                        tint = colors.brand
                     )
                 }
             }
@@ -75,13 +77,14 @@ fun FinanceEmptyState(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
+                    color = colors.textPrimary,
                     textAlign = TextAlign.Center
                 )
 
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = colors.textSecondary,
                     textAlign = TextAlign.Center
                 )
             }
@@ -89,7 +92,14 @@ fun FinanceEmptyState(
             if (actionLabel != null && onAction != null) {
                 ButtonComponent(
                     text = actionLabel,
-                    onClick = onAction
+                    onClick = onAction,
+                    height = 48.dp,
+                    shape = RoundedCornerShape(14.dp),
+                    textStyle = MaterialTheme.typography.labelLarge,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = colors.hero,
+                        contentColor = colors.onHero,
+                    ),
                 )
             }
         }

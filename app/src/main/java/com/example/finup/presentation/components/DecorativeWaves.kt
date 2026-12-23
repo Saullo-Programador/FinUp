@@ -8,7 +8,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 
-/** Linhas decorativas dos cards verdes (Home e Nova transação). */
+/** Linhas decorativas dos cards em destaque (Home, Metas, Perfil e Nova transação). */
 fun DrawScope.drawWaves(color: Color) {
     val stroke = Stroke(width = 1.dp.toPx())
     val w = size.width

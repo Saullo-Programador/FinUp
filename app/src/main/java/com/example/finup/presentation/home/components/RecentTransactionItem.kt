@@ -11,11 +11,14 @@ import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material.icons.outlined.Subscriptions
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.finup.domain.model.HomeTransaction
 import com.example.finup.domain.model.HomeTransactionCategory
@@ -28,6 +31,7 @@ fun RecentTransactionItem(
     transaction: HomeTransaction,
     isVisible: Boolean,
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
 ) {
     val colors = FinUpThemeExtras.colors
     val (icon, tint, container) = when (transaction.category) {
@@ -38,21 +42,44 @@ fun RecentTransactionItem(
     }
     val amountColor = if (transaction.amountCents >= 0) colors.income else colors.textPrimary
 
-    Row(
-        modifier = modifier.fillMaxWidth().padding(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        IconBadge(icon = icon, tint = tint, container = container)
-        Column(modifier = Modifier.weight(1f)) {
-            Text(transaction.title, style = MaterialTheme.typography.titleSmall, color = colors.textPrimary)
-            Text(transaction.subtitle, style = MaterialTheme.typography.bodySmall, color = colors.textSecondary)
+    val content: @Composable () -> Unit = {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconBadge(icon = icon, tint = tint, container = container, size = 40.dp)
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    transaction.title,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = colors.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    transaction.subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Text(
+                text = if (isVisible) transaction.amountCents.toSignedBrl() else "R$ ••••",
+                style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                fontWeight = FontWeight.Bold,
+                color = if (isVisible) amountColor else colors.textSecondary,
+                maxLines = 1,
+            )
         }
-        Text(
-            text = if (isVisible) transaction.amountCents.toSignedBrl() else "R$ ••••",
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = if (isVisible) amountColor else colors.textSecondary,
-        )
+    }
+
+    if (onClick != null) {
+        Surface(onClick = onClick, color = Color.Transparent, modifier = modifier.fillMaxWidth()) {
+            content()
+        }
+    } else {
+        content()
     }
 }

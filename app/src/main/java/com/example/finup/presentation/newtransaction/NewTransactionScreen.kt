@@ -31,8 +31,9 @@ import com.example.finup.domain.model.CategoryIconKey
 import com.example.finup.domain.model.CategoryTransaction
 import com.example.finup.domain.model.PaymentMethod
 import com.example.finup.domain.model.TransactionType
-import com.example.finup.presentation.components.ButtonComponent
-import com.example.finup.presentation.components.HeaderComponents
+import com.example.finup.presentation.components.PrimaryButton
+import com.example.finup.presentation.components.ScreenHeader
+import com.example.finup.presentation.theme.FinUpSpacing
 import com.example.finup.presentation.newtransaction.components.AmountCard
 import com.example.finup.presentation.newtransaction.components.CategoryCreateSheet
 import com.example.finup.presentation.newtransaction.components.DetailsSection
@@ -133,37 +134,27 @@ fun NewTransactionScreen(
                 .consumeWindowInsets(padding)
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(horizontal = FinUpSpacing.screenHorizontal, vertical = FinUpSpacing.sm),
+            verticalArrangement = Arrangement.spacedBy(FinUpSpacing.sectionGap),
         ) {
-            HeaderComponents(
+            ScreenHeader(
                 onBack = actions.onBack,
-                title = if (state.isEdit) "Editar transação" else "Nova transação",
-                subtitle = if (state.isEdit) {
-                    "Altere os dados da transação selecionada."
-                } else {
-                    "Registre uma entrada ou saída."
-                }
+                title = if (state.isEdit) "Editar lançamento" else "Adicionar lançamento",
             )
             TypeSelector(selected = state.type, onSelect = actions.onTypeChange)
             AmountCard(
                 amountCents = state.amountCents,
                 onAmountChange = actions.onAmountChange,
                 error = state.errors.amount,
+                type = state.type,
             )
             DetailsSection(state = state, actions = actions)
             PaymentSection(state = state, actions = actions)
-            ButtonComponent(
-                text = if (state.isEdit) "Salvar alterações" else "Salvar transação",
+            PrimaryButton(
+                text = if (state.isEdit) "Salvar alterações" else "Salvar",
                 onClick = actions.onSave,
                 enabled = !state.isSaving,
-                icon = Icons.Outlined.Check,
-                height = 52.dp,
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = colors.hero,
-                    contentColor = colors.onHero,
-                ),
+                loading = state.isSaving,
             )
 
             if (state.isCategorySheetVisible) {

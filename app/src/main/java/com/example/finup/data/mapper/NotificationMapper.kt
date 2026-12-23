@@ -9,7 +9,8 @@ fun NotificationEntity.toDomain(): AppNotification = AppNotification(
     bankName = bankName,
     title = title,
     content = content,
-    timestamp = timestamp
+    timestamp = timestamp,
+    isRead = isRead,
 )
 
 fun AppNotification.toEntity(): NotificationEntity = NotificationEntity(
@@ -18,5 +19,6 @@ fun AppNotification.toEntity(): NotificationEntity = NotificationEntity(
     bankName = bankName,
     title = title,
     content = content,
-    timestamp = timestamp
+    timestamp = timestamp,
+    isRead = isRead,
 )

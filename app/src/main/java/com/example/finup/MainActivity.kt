@@ -1,18 +1,17 @@
 package com.example.finup
 
+import android.graphics.Color as AndroidColor
 import android.os.Build
 import android.os.Bundle
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.fragment.app.FragmentActivity
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.finup.domain.model.AppSettings
 import com.example.finup.domain.repository.SettingsRepository
@@ -36,23 +35,36 @@ class MainActivity : FragmentActivity() {
             val settings by settingsRepository.observeSettings()
                 .collectAsStateWithLifecycle(initialValue = AppSettings())
             val systemDark = isSystemInDarkTheme()
-            var darkTheme by rememberSaveable { mutableStateOf(settings.darkTheme ?: systemDark) }
+            // null = Sistema (padrão), true = Escuro, false = Claro
+            val effectiveDark = settings.darkTheme ?: systemDark
             val scope = rememberCoroutineScope()
 
-            LaunchedEffect(settings.darkTheme) {
-                settings.darkTheme?.let { darkTheme = it }
+            DisposableEffect(effectiveDark) {
+                enableEdgeToEdge(
+                    statusBarStyle = if (effectiveDark) {
+                        SystemBarStyle.dark(AndroidColor.TRANSPARENT)
+                    } else {
+                        SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
+                    },
+                    navigationBarStyle = if (effectiveDark) {
+                        SystemBarStyle.dark(AndroidColor.TRANSPARENT)
+                    } else {
+                        SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
+                    },
+                )
+                onDispose {}
             }
 
-            fun setTheme(value: Boolean) {
-                darkTheme = value
+            fun setThemePreference(value: Boolean?) {
                 scope.launch { settingsRepository.update { it.copy(darkTheme = value) } }
             }
 
-            FinUpTheme(darkTheme = darkTheme) {
+            FinUpTheme(darkTheme = effectiveDark) {
                 AppNavigation(
-                    isDarkTheme = darkTheme,
-                    onToggleTheme = { setTheme(!darkTheme) },
-                    onSetTheme = { value -> setTheme(value) },
+                    isDarkTheme = effectiveDark,
+                    onToggleTheme = { setThemePreference(!effectiveDark) },
+                    onSetTheme = { value -> setThemePreference(value) },
+                    onSetThemePreference = { value -> setThemePreference(value) },
                 )
             }
         }

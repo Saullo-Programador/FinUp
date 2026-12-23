@@ -29,7 +29,7 @@ fun HomeHeader(
     modifier: Modifier = Modifier,
 ) {
     val colors = FinUpThemeExtras.colors
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(20.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -43,7 +43,7 @@ fun HomeHeader(
                     icon = Icons.AutoMirrored.Outlined.TrendingUp,
                     tint = colors.onHero,
                     container = colors.hero,
-                    size = 28.dp,
+                    size = 30.dp,
                 )
                 Text("FinUp.", style = MaterialTheme.typography.headlineSmall, color = colors.textPrimary)
             }
@@ -59,7 +59,7 @@ fun HomeHeader(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Bottom,
         ) {
-            Column {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = dateLabel,
                     style = MaterialTheme.typography.labelSmall,
@@ -71,7 +71,9 @@ fun HomeHeader(
                 text = monthLabel,
                 icon = Icons.Outlined.CalendarToday,
                 onClick = onMonthClick,
-                showChevron = true,
+                containerColor = colors.chip,
+                contentColor = colors.brand,
+                borderColor = colors.chip,
             )
         }
     }

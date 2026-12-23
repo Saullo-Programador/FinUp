@@ -1,13 +1,14 @@
 package com.example.finup.presentation.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -16,35 +17,50 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.TrackChanges
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.finup.presentation.theme.FinUpRadii
+import com.example.finup.presentation.theme.FinUpSizes
+import com.example.finup.presentation.theme.FinUpSpacing
 import com.example.finup.presentation.theme.FinUpTheme
 import com.example.finup.presentation.theme.FinUpThemeExtras
 
-enum class FinUpDestination(val label: String, val icon: ImageVector) {
-    HOME("Início", Icons.Outlined.Home),
-    STATEMENT("Extrato", Icons.AutoMirrored.Outlined.ReceiptLong),
-    GOALS("Metas", Icons.Outlined.TrackChanges),
-    PROFILE("Ajustes", Icons.Outlined.Settings),
+/** Abas principais aprovadas: Início, Estatísticas, Metas, Mais. */
+enum class FinUpDestination(
+    val label: String,
+    val icon: ImageVector,
+    val selectedIcon: ImageVector,
+) {
+    HOME("Início", Icons.Outlined.Home, Icons.Rounded.Home),
+    STATS("Estatísticas", Icons.Outlined.BarChart, Icons.Rounded.BarChart),
+    GOALS("Metas", Icons.Outlined.TrackChanges, Icons.Rounded.TrackChanges),
+    MORE("Mais", Icons.Outlined.GridView, Icons.Rounded.GridView),
 }
 
+/**
+ * BottomBar do redesign Fintrack: barra `surface` sem sombra, 4 ícones e
+ * FAB "+" roxo (52dp) sobressaindo no centro.
+ */
 @Composable
 fun FinUpBottomBar(
     selected: FinUpDestination,
@@ -56,73 +72,126 @@ fun FinUpBottomBar(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+            .background(colors.background)
+            .navigationBarsPadding(),
     ) {
-        Surface(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 20.dp),
-            shape = RoundedCornerShape(24.dp),
-            color = colors.surface,
-            border = BorderStroke(1.dp, colors.border),
-            shadowElevation = 6.dp,
+                .padding(top = 18.dp)
+                .height(FinUpSizes.bottomBarHeight)
+                .background(colors.surface)
+                .border(0.dp, colors.surfaceVariant),
         ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(colors.surfaceVariant)
+                    .align(Alignment.TopCenter),
+            )
             Row(
-                modifier = Modifier.padding(vertical = 8.dp, horizontal = 5.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(FinUpSizes.bottomBarHeight)
+                    .padding(horizontal = FinUpSpacing.xs),
                 horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 val items = FinUpDestination.entries
-                items.take(2).forEach { BarItem(it, it == selected, onSelect, Modifier.weight(1f)) }
-                Spacer(Modifier.width(72.dp))
-                items.drop(2).forEach { BarItem(it, it == selected, onSelect, Modifier.weight(1f)) }
+                items.take(2).forEach { destination ->
+                    BottomBarItem(
+                        destination = destination,
+                        selected = destination == selected,
+                        onSelect = onSelect,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                Spacer(Modifier.width(FinUpSizes.fab + FinUpSpacing.md))
+                items.drop(2).forEach { destination ->
+                    BottomBarItem(
+                        destination = destination,
+                        selected = destination == selected,
+                        onSelect = onSelect,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
         }
 
-        FloatingActionButton(
-            onClick = onAddClick,
+        // FAB central roxo (52dp), sem sombra, separado por anel do background
+        Box(
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .size(56.dp),
-            shape = CircleShape,
-            containerColor = colors.brand,
-            contentColor = colors.onBrand,
+                .size(FinUpSizes.fab + 8.dp)
+                .clip(CircleShape)
+                .background(colors.background),
+            contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Outlined.Add, contentDescription = "Nova transação")
+            IconButton(
+                onClick = onAddClick,
+                modifier = Modifier
+                    .size(FinUpSizes.fab)
+                    .clip(CircleShape)
+                    .background(colors.primary),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Add,
+                    contentDescription = "Adicionar lançamento",
+                    tint = colors.onPrimary,
+                    modifier = Modifier.size(FinUpSizes.icon),
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun BarItem(
+private fun BottomBarItem(
     destination: FinUpDestination,
     selected: Boolean,
     onSelect: (FinUpDestination) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = FinUpThemeExtras.colors
-    val color = if (selected) colors.brand else colors.textSecondary
+    val tint = if (selected) colors.primary else colors.textSecondary
 
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(50.dp))
-            .selectable(selected = selected, role = Role.Tab) { onSelect(destination) }
-            .padding(vertical = 4.dp),
+            .height(FinUpSizes.touchMin)
+            .clip(RoundedCornerShape(FinUpRadii.item))
+            .selectable(selected = selected, role = Role.Tab) { onSelect(destination) },
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
     ) {
-        Icon(destination.icon, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
-        Text(destination.label, style = MaterialTheme.typography.labelMedium, color = color)
+        Icon(
+            imageVector = if (selected) destination.selectedIcon else destination.icon,
+            contentDescription = destination.label,
+            tint = tint,
+            modifier = Modifier.size(22.dp),
+        )
+        Text(
+            text = destination.label,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            color = tint,
+            maxLines = 1,
+        )
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "BottomBar Escuro", showBackground = true)
 @Composable
-private fun FinUpBottomBarPreview() {
-    FinUpTheme {
-        FinUpBottomBar(
-            selected = FinUpDestination.HOME,
-            onSelect = {},
-            onAddClick = {}
-        )
+private fun BottomBarDarkPreview() {
+    FinUpTheme(darkTheme = true) {
+        FinUpBottomBar(FinUpDestination.HOME, {}, {})
+    }
+}
+
+@Preview(name = "BottomBar Claro", showBackground = true)
+@Composable
+private fun BottomBarLightPreview() {
+    FinUpTheme(darkTheme = false) {
+        FinUpBottomBar(FinUpDestination.STATS, {}, {})
     }
 }

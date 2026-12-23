@@ -42,6 +42,8 @@ class SettingsViewModel @Inject constructor(
 
     fun onDarkThemeChange(value: Boolean) = update { it.copy(darkTheme = value) }
 
+    fun onThemePreferenceChange(value: Boolean?) = update { it.copy(darkTheme = value) }
+
     fun onGoalRemindersChange(value: Boolean) = update { it.copy(goalReminders = value) }
 
     fun onWeeklySummaryChange(value: Boolean) = update { it.copy(weeklySummary = value) }

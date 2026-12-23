@@ -40,7 +40,7 @@ fun GoalIcon.palette(): Pair<Color, Color> {
         GoalIcon.SHIELD -> colors.income to colors.incomeContainer
         GoalIcon.TRAVEL -> colors.purple to colors.purpleContainer
         GoalIcon.WALLET -> colors.warning to colors.warningContainer
-        GoalIcon.LAPTOP -> Color(0xFF3F6B8F) to Color(0xFFE3EDF5)
+        GoalIcon.LAPTOP -> colors.info to colors.infoContainer
         GoalIcon.CAR -> colors.expense to colors.expenseContainer
     }
 }
