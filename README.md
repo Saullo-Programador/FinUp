@@ -1,98 +1,121 @@
-# 📱 FinUp - Smart Personal Finance & Bank Notification Tracker
+# FinUp
 
-FinUp is a modern, secure, and intelligent personal finance Android application built with **Jetpack Compose** and **Kotlin**. It automatically captures and categorizes bank transaction notifications (money received and spent) across multiple financial institutions, providing a centralized dashboard to track your wealth, manage goals, and stay on top of your budget.
+Aplicativo Android de finanças pessoais que lê notificações de apps bancários para registrar transações automaticamente, organizar gastos e acompanhar metas.
 
----
+## 1. O que é
 
-## 📸 Capturas de Tela (Screenshots)
+O **FinUp** é um app Android (Kotlin + Jetpack Compose) focado em controle financeiro pessoal. Ele centraliza saldo, movimentações, categorias, metas e notificações financeiras em uma interface com Material 3 e suporte a tema claro/escuro.
 
-| Tela de Splash & Branding | Tela de Login (Sign In) | Tela de Cadastro (Sign Up) | Dashboard Principal (Home) |
-| :-----------------------: | :---------------------: | :------------------------: | :------------------------: |
-| <img width="335" height="747" alt="image" src="https://github.com/user-attachments/assets/4e311668-495d-47bc-a5a1-ffddba274d31" /> | <img width="335" height="747" alt="image" src="https://github.com/user-attachments/assets/2366400a-eec4-4f81-aa7e-6a0b10480cb6" />   | <img width="335" height="747" alt="image" src="https://github.com/user-attachments/assets/c13ee324-15a9-4d96-8454-7c5f9beb074a" />    | <img width="335" height="747" alt="image" src="https://github.com/user-attachments/assets/21c43569-8f7d-42b3-8241-e255ab390768" />       |
+## 2. Problema que resolve
 
-> *O FinUp possui suporte completo a temas claros e escuros (Dark/Light Mode), design system em Material 3 e navegação fluida em Jetpack Compose.*
+Muitas pessoas recebem informações de compras, Pix e pagamentos espalhadas em notificações de diferentes bancos. O FinUp resolve isso ao:
 
----
+- Capturar notificações de bancos selecionados pelo usuário.
+- Interpretar o conteúdo da notificação para identificar valor, tipo (entrada/saída) e contexto da transação.
+- Registrar a movimentação automaticamente no histórico local.
+- Exibir resumo financeiro, extrato e indicadores para ajudar no acompanhamento do orçamento.
 
-## ✨ Key Features
+## 3. Tecnologias
 
-- 🔐 **Advanced Authentication & Security**:
-  - Secure **Sign In**, **Sign Up**, and **Forgot Password** flows with hashed credentials.
-  - **Biometric Authentication** support (Fingerprint / Face Unlock) using `BiometricHelper` and AndroidX Biometric Prompt.
-- 🏦 **Automated Bank Notification Parsing**:
-  - Background notification listener service (`NotificationReaderService`) that listens to push notifications from supported banking apps.
-  - Intelligent transaction parser (`ParseBankNotificationUseCase`) that extracts transaction amounts, types (income vs. expense), and bank sources in real-time.
-- 📊 **Financial Dashboard & Statements**:
-  - Real-time financial summary (`HomeSummary`) showcasing balances, recent transactions, and spending categories.
-  - Comprehensive statement views (`StatementScreen`) with filtering and search capabilities.
-- 🎯 **Goals & Budgeting**:
-  - Set and track financial targets and savings goals (`GoalsScreen`, `NewGoalScreen`).
-  - Categorize transactions (`CategoryTransaction`) for precise expense tracking.
-- 🔔 **Notifications & Settings Center**:
-  - Dedicated notification history and management (`NotificationsScreen`).
-  - Bank selection preferences (`BankCatalog`, `GetSelectedBanksUseCase`) and profile settings.
+- **Linguagem:** Kotlin
+- **UI:** Jetpack Compose + Material 3
+- **Arquitetura:** Clean Architecture (`data`, `domain`, `presentation`) + MVVM
+- **Injeção de dependência:** Hilt (Dagger)
+- **Persistência local:** Room (transações, notificações, metas, categorias, conta/perfil) e DataStore (sessão/preferências)
+- **Assíncrono:** Kotlin Coroutines + Flow
+- **Navegação:** Navigation Compose
+- **Segurança:** Biometric (AndroidX Biometric) + hash de senha com PBKDF2 (`PBKDF2WithHmacSHA256`)
+- **Testes:** JUnit4 (unitários) e Compose UI Test / AndroidX Test (instrumentados)
 
----
+## 4. Como executar
 
-## 🛠️ Tech Stack & Architecture
+### Pré-requisitos
 
-- **Architecture**: **Clean Architecture** (Separation of concerns across `data`, `domain`, and `presentation` layers) + **MVVM** (Model-View-ViewModel).
-- **UI Toolkit**: **Jetpack Compose** & **Material 3** with custom themes and components.
-- **Dependency Injection**: **Hilt (Dagger)**.
-- **Local Persistence**: **Room Database** (for transactions, notifications, goals, categories, and user accounts) & **DataStore Preferences** (for auth session and user preferences).
-- **Asynchronous Programming**: **Kotlin Coroutines** & **Flow**.
-- **Security**: **AndroidX Biometric** & password hashing utilities.
+- Android Studio recente (compatível com o AGP do projeto)
+- Android SDK instalado
+- JDK 11+
+- Dispositivo/emulador Android com **API 24+** (minSdk 24)
 
----
+> O projeto está configurado com `compileSdk/targetSdk 37` (conforme `app/build.gradle.kts`). Use um Android Studio/SDK atualizado para evitar problemas de sincronização.
 
-## 📁 Project Structure
+### Passos
 
-```text
-com.example.finup/
-├── data/
-│   ├── local/        # Room Database DAOs, Entities, and DataStore
-│   ├── mapper/       # Entity to Domain model mappers
-│   └── repository/   # Repository implementations
-├── di/               # Hilt dependency injection modules
-├── domain/
-│   ├── bank/         # Bank Catalog & rules
-│   ├── model/        # Domain data classes
-│   ├── repository/   # Repository interfaces
-│   └── usecase/      # Business logic use cases
-├── presentation/
-│   ├── auth/         # Login, Sign Up, Forgot Password screens & ViewModels
-│   ├── banks/        # Bank configuration screens
-│   ├── components/   # Reusable Compose components & design system
-│   ├── goals/        # Savings goals screens
-│   ├── home/         # Dashboard & summary
-│   ├── notifications/# Notifications center
-│   ├── profile/      # User profile
-│   ├── settings/     # App settings
-│   ├── statement/    # Transaction statements
-│   └── theme/        # Material 3 Theme & typography
-├── service/          # Foreground / Notification listener services
-└── util/             # BiometricHelper, Permission helpers, etc.
-```
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-- **Android Studio** (Koala / Meerkat or later recommended)
-- **Android SDK** (Compile SDK 37.1 / Target SDK 37, Min SDK 24)
-- JDK 11 or higher
-
-### Installation & Execution
-1. Clone the repository:
+1. Clone o repositório:
    ```bash
    git clone https://github.com/Saullo-Programador/FinUp.git
    ```
-2. Open the project in Android Studio.
-3. Sync Gradle and build the project.
-4. Run the app on an Android emulator or physical device (API 24+).
+2. Abra a pasta `FinUp` no Android Studio.
+3. Aguarde a sincronização do Gradle.
+4. Execute o app no emulador ou em um dispositivo físico (API 24+).
 
----
+### Execução por linha de comando (opcional)
 
-## 📄 License
-This project is developed as a portfolio/demonstration project for personal finance management.
+```bash
+# Windows (PowerShell)
+.\gradlew.bat assembleDebug
+
+# Linux/macOS
+./gradlew assembleDebug
+```
+
+### Permissão necessária para captura automática
+
+Para o registro automático funcionar, o usuário precisa conceder acesso de leitura de notificações ao FinUp nas configurações do Android (**Acesso a notificações / Notification Listener**). Em alguns aparelhos (ex.: MIUI/HyperOS), também pode ser necessário permitir inicialização automática (autostart).
+
+## 5. Variáveis de ambiente
+
+Este projeto **não requer variáveis de ambiente** para execução local.
+
+- Não há chaves de API, segredos ou configuração por `.env` no código.
+- O arquivo `local.properties` é usado apenas pelo Android Studio/Gradle para apontar o SDK local (ex.: `sdk.dir=...`) e não deve ser versionado.
+
+## 6. Como rodar os testes
+
+### Testes unitários (local)
+
+```bash
+# Windows (PowerShell)
+.\gradlew.bat test
+
+# Linux/macOS
+./gradlew test
+```
+
+### Testes instrumentados (dispositivo/emulador)
+
+```bash
+# Windows (PowerShell)
+.\gradlew.bat connectedAndroidTest
+
+# Linux/macOS
+./gradlew connectedAndroidTest
+```
+
+> Os testes instrumentados exigem um emulador em execução ou um dispositivo Android conectado com depuração USB ativada.
+
+## 7. Demonstração / telas / preview
+
+| Splash | Login | Cadastro | Dashboard |
+| :---: | :---: | :---: | :---: |
+| <img width="335" height="747" alt="Tela de splash do FinUp" src="https://github.com/user-attachments/assets/4e311668-495d-47bc-a5a1-ffddba274d31" /> | <img width="335" height="747" alt="Tela de login do FinUp" src="https://github.com/user-attachments/assets/2366400a-eec4-4f81-aa7e-6a0b10480cb6" /> | <img width="335" height="747" alt="Tela de cadastro do FinUp" src="https://github.com/user-attachments/assets/c13ee324-15a9-4d96-8454-7c5f9beb074a" /> | <img width="335" height="747" alt="Dashboard do FinUp" src="https://github.com/user-attachments/assets/21c43569-8f7d-42b3-8241-e255ab390768" /> |
+
+### Principais telas/fluxos
+
+- Autenticação (cadastro, login, recuperação de senha e biometria)
+- Dashboard com resumo financeiro
+- Extrato de transações
+- Criação/edição de transações manuais
+- Metas financeiras
+- Notificações capturadas
+- Seleção de bancos monitorados
+- Configurações, perfil e tema claro/escuro
+
+## 8. Limitações conhecidas
+
+- **Parsing por heurística:** a identificação de transações depende do texto da notificação (regex/padrões). Mensagens com formato incomum ou ambíguo podem não ser reconhecidas.
+- **Sem integração bancária oficial:** o app não usa Open Finance/API dos bancos; a automação depende das notificações recebidas no dispositivo.
+- **Dados locais apenas:** as informações são armazenadas localmente (Room/DataStore), sem sincronização em nuvem ou conta online.
+- **Conta local única:** o fluxo de autenticação foi pensado para uma conta local por instalação.
+- **Dependência de permissão do sistema:** a captura automática só funciona com acesso a notificações concedido; fabricantes podem aplicar restrições adicionais (ex.: autostart/bateria).
+- **Cobertura de bancos/formatos:** há um catálogo de bancos suportados e fallback por palavras-chave, mas nem todos os apps/formatos de notificação são garantidos.
+- **Ambiente de build:** por usar versões recentes de SDK/AGP, pode ser necessário atualizar Android Studio e SDK para compilar o projeto.
