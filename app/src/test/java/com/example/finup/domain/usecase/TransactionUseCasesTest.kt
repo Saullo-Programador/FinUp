@@ -266,6 +266,14 @@ private class FakeNotificationRepository : NotificationRepository {
         flow.value = items.values.toList()
     }
 
+    override suspend fun markAsRead(id: String) {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun markAllAsRead() {
+        TODO("Not yet implemented")
+    }
+
     override suspend fun remove(id: String) {
         items.remove(id)
         flow.value = items.values.toList()
