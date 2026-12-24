@@ -7,6 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,7 +20,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -38,14 +38,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.finup.R
 import com.example.finup.presentation.components.FinUpBrandImage
 import com.example.finup.presentation.theme.FinUpRadii
 import com.example.finup.presentation.theme.FinUpSpacing
@@ -148,25 +151,12 @@ fun OnboardingScreen(
 
             Spacer(Modifier.weight(1f))
 
-            // Ilustração central (círculo em degradê laranja→azul) — decorativa, sem dado falso
-            Box(
-                modifier = Modifier
-                    .size(220.dp)
-                    .clip(CircleShape)
-                    .background(
-                        Brush.linearGradient(
-                            listOf(colors.warning, colors.info)
-                        )
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(120.dp)
-                        .clip(CircleShape)
-                        .background(colors.background.copy(alpha = 0.18f)),
-                )
-            }
+            Image(
+                painter = painterResource(R.drawable.cifrao_3d),
+                contentDescription = null,
+                modifier = Modifier.size(200.dp),
+                contentScale = ContentScale.Fit,
+            )
 
             Spacer(Modifier.height(FinUpSpacing.xxl))
 
@@ -222,7 +212,7 @@ fun OnboardingScreen(
                 shape = RoundedCornerShape(FinUpRadii.button),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = colors.primary,
-                    contentColor = colors.onPrimary,
+                    contentColor = Color.White,
                 ),
             ) {
                 Text(current.button, fontWeight = FontWeight.SemiBold)
@@ -296,4 +286,10 @@ private fun OnboardingLightPreview() {
 @Composable
 private fun SplashDarkPreview() {
     FinUpTheme(darkTheme = true) { SplashScreen() }
+}
+
+@Preview(name = "Splash Claro", widthDp = 360, heightDp = 800)
+@Composable
+private fun SplashLightPreview() {
+    FinUpTheme(darkTheme = false) { SplashScreen() }
 }
