@@ -42,7 +42,7 @@ Muitas pessoas recebem informações de compras, Pix e pagamentos espalhadas em 
 
 1. Clone o repositório:
    ```bash
-   git clone https://github.com/Saullo-Programador/FinUp.git
+   git clone https://github.com/SaulloDantas/FinUp.git
    ```
 2. Abra a pasta `FinUp` no Android Studio.
 3. Aguarde a sincronização do Gradle.
@@ -95,10 +95,9 @@ Este projeto **não requer variáveis de ambiente** para execução local.
 
 ## 7. Demonstração / telas / preview
 
-| Splash | Login | Cadastro | Dashboard |
+| Onboarding | Login | Dashboard | Estatistica |
 | :---: | :---: | :---: | :---: |
-| <img width="335" height="747" alt="Tela de splash do FinUp" src="https://github.com/user-attachments/assets/4e311668-495d-47bc-a5a1-ffddba274d31" /> | <img width="335" height="747" alt="Tela de login do FinUp" src="https://github.com/user-attachments/assets/2366400a-eec4-4f81-aa7e-6a0b10480cb6" /> | <img width="335" height="747" alt="Tela de cadastro do FinUp" src="https://github.com/user-attachments/assets/c13ee324-15a9-4d96-8454-7c5f9beb074a" /> | <img width="335" height="747" alt="Dashboard do FinUp" src="https://github.com/user-attachments/assets/21c43569-8f7d-42b3-8241-e255ab390768" /> |
-
+| <img width="335" height="747" alt="Tela de onboarding do FinUp" src="https://github.com/user-attachments/assets/51e714e1-c6ce-4f95-a1a0-944f3babce26" /> | <img width="335" height="747" alt="Tela de login do FinUp" src="https://github.com/user-attachments/assets/18920b06-7c3a-4493-abd0-4a6636e4138e" /> | <img width="335" height="747" alt="Dashboard do FinUp" src="https://github.com/user-attachments/assets/09cb3d50-d090-4c24-8571-f4bdf1277f82" /> | <img width="335" height="747" alt="Estatisticas do FinUp" src="https://github.com/user-attachments/assets/41afb092-5935-414f-9438-076aed832185" /> |
 ### Principais telas/fluxos
 
 - Autenticação (cadastro, login, recuperação de senha e biometria)
