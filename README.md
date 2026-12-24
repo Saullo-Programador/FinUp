@@ -114,7 +114,6 @@ Este projeto **não requer variáveis de ambiente** para execução local.
 - **Parsing por heurística:** a identificação de transações depende do texto da notificação (regex/padrões). Mensagens com formato incomum ou ambíguo podem não ser reconhecidas.
 - **Sem integração bancária oficial:** o app não usa Open Finance/API dos bancos; a automação depende das notificações recebidas no dispositivo.
 - **Dados locais apenas:** as informações são armazenadas localmente (Room/DataStore), sem sincronização em nuvem ou conta online.
-- **Conta local única:** o fluxo de autenticação foi pensado para uma conta local por instalação.
 - **Dependência de permissão do sistema:** a captura automática só funciona com acesso a notificações concedido; fabricantes podem aplicar restrições adicionais (ex.: autostart/bateria).
 - **Cobertura de bancos/formatos:** há um catálogo de bancos suportados e fallback por palavras-chave, mas nem todos os apps/formatos de notificação são garantidos.
 - **Ambiente de build:** por usar versões recentes de SDK/AGP, pode ser necessário atualizar Android Studio e SDK para compilar o projeto.
