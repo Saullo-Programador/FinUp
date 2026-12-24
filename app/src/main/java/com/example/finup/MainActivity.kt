@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.finup.data.local.datastore.AuthSessionDataStore
 import com.example.finup.domain.model.AppSettings
 import com.example.finup.domain.repository.SettingsRepository
 import com.example.finup.presentation.navigation.AppNavigation
@@ -26,6 +27,9 @@ class MainActivity : FragmentActivity() {
 
     @Inject
     lateinit var settingsRepository: SettingsRepository
+
+    @Inject
+    lateinit var authSessionDataStore: AuthSessionDataStore
 
     @RequiresApi(Build.VERSION_CODES.O)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -67,6 +71,15 @@ class MainActivity : FragmentActivity() {
                     onSetThemePreference = { value -> setThemePreference(value) },
                 )
             }
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        // App fechado (botão voltar ou removido dos recentes): derruba a sessão.
+        // Rotação e outras mudanças de configuração mantêm o usuário logado.
+        if (!isChangingConfigurations) {
+            authSessionDataStore.clearSession()
         }
     }
 }

@@ -3,7 +3,6 @@ package com.example.finup.data.local.datastore
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -11,7 +10,9 @@ import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.IOException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -25,41 +26,49 @@ data class AuthSessionPrefs(
     val lastUsername: String = "",
 )
 
+/**
+ * O estado de login vive apenas na memória do processo (@Singleton): ao fechar
+ * o app totalmente ou ao ser encerrado pelo sistema, ele volta a false e o login
+ * é solicitado novamente. Persiste apenas o último usuário, usado para preencher
+ * o campo e permitir o login por biometria quando habilitado.
+ */
 @Singleton
 class AuthSessionDataStore @Inject constructor(
     @param:ApplicationContext private val context: Context,
 ) {
-    val session: Flow<AuthSessionPrefs> = context.authSessionDataStore.data
+    private val loggedIn = MutableStateFlow(false)
+
+    private val lastUsername: Flow<String> = context.authSessionDataStore.data
         .catch { throwable ->
             if (throwable is IOException) emit(emptyPreferences()) else throw throwable
         }
-        .map { prefs ->
-            AuthSessionPrefs(
-                isLoggedIn = prefs[IS_LOGGED_IN] ?: false,
-                lastUsername = prefs[LAST_USERNAME] ?: "",
-            )
-        }
+        .map { prefs -> prefs[LAST_USERNAME] ?: "" }
 
-    suspend fun setLoggedIn(value: Boolean) {
-        context.authSessionDataStore.edit { it[IS_LOGGED_IN] = value }
+    val session: Flow<AuthSessionPrefs> = combine(lastUsername, loggedIn) { username, isLoggedIn ->
+        AuthSessionPrefs(
+            isLoggedIn = isLoggedIn,
+            lastUsername = username,
+        )
+    }
+
+    fun setLoggedIn(value: Boolean) {
+        loggedIn.value = value
     }
 
     suspend fun setLastUsername(value: String) {
         context.authSessionDataStore.edit { it[LAST_USERNAME] = value }
     }
 
-    suspend fun clearSession() {
-        context.authSessionDataStore.edit {
-            it[IS_LOGGED_IN] = false
-        }
+    fun clearSession() {
+        loggedIn.value = false
     }
 
     suspend fun clearAll() {
+        loggedIn.value = false
         context.authSessionDataStore.edit { it.clear() }
     }
 
     private companion object {
-        val IS_LOGGED_IN = booleanPreferencesKey("is_logged_in")
         val LAST_USERNAME = stringPreferencesKey("last_username")
     }
 }
